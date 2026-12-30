@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-grape: #6546e8;
+  --color-sun: #ffb52e;
+  --color-leaf: #18b981;
+  --color-coral: #ff657a;
+  --color-ink: #1d1733;
+  --color-paper: #faf9ff;
+  --font-sans: "Lexend Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2 { @apply font-display font-extrabold tracking-tight text-balance; }
+  h1 { @apply text-4xl sm:text-5xl; }
+  h2 { @apply text-2xl; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-sun); }
+}
+
+@layer components {
+  .btn { @apply inline-block rounded-xl bg-grape px-5 py-3 text-center font-semibold text-white border-b-4 border-ink/40 cursor-pointer disabled:opacity-60; }
+  .btn:active { @apply translate-y-0.5 border-b-2; }
+  .btn-quiet { @apply bg-white text-ink border-2 border-ink/20; }
+  .stack { @apply flex flex-col gap-4; }
+  .field { @apply flex flex-col gap-1 font-medium; }
+  .field input, .field select { @apply rounded-lg border-2 border-ink/25 bg-white px-3 py-2.5 font-normal; }
+  .field small { @apply font-normal text-ink/70; }
+  .notice { @apply rounded-lg px-4 py-3 text-ink; }
+}

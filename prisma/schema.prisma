@@ -1,0 +1,239 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  TEACHER
+  STUDENT
+}
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+enum OrgRole {
+  MANAGER
+  TEACHER
+  STUDENT
+}
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+}
+
+model User {
+  id              String               @id @default(cuid())
+  email           String               @unique
+  passwordHash    String
+  displayName     String
+  role            Role                 @default(TEACHER)
+  status          UserStatus           @default(ACTIVE)
+  isPlatformAdmin Boolean              @default(false)
+  createdAt       DateTime             @default(now())
+  sessions        AuthSession[]
+  resetTokens     PasswordResetToken[]
+  memberships     OrganisationMember[]
+  quizzes         Quiz[]
+  hosted          GameSession[]
+  games           GameParticipant[]
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Organisation {
+  id        String               @id @default(cuid())
+  name      String
+  slug      String               @unique
+  createdAt DateTime             @default(now())
+  members   OrganisationMember[]
+  quizzes   Quiz[]
+}
+
+model OrganisationMember {
+  id             String       @id @default(cuid())
+  organisationId String
+  userId         String
+  role           OrgRole
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organisationId, userId])
+  @@index([userId])
+}
+
+model Quiz {
+  id             String        @id @default(cuid())
+  ownerId        String
+  organisationId String?
+  title          String
+  description    String?
+  status         QuizStatus    @default(DRAFT)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  owner          User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  questions      Question[]
+  gameSessions   GameSession[]
+
+  @@index([ownerId])
+}
+
+model Question {
+  id          String         @id @default(cuid())
+  quizId      String
+  type        QuestionType
+  prompt      String
+  timeLimit   Int            @default(20)
+  points      Int            @default(1000)
+  orderIndex  Int
+  explanation String?
+  quiz        Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options     AnswerOption[]
+
+  @@index([quizId])
+}
+
+model AnswerOption {
+  id         String   @id @default(cuid())
+  questionId String
+  text       String
+  orderIndex Int
+  isCorrect  Boolean  @default(false)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+enum SessionStatus {
+  LOBBY
+  RUNNING
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+enum ParticipantStatus {
+  ACTIVE
+  REMOVED
+}
+
+model GameSession {
+  id            String            @id @default(cuid())
+  quizId        String?
+  hostId        String
+  title         String
+  pin           String
+  activePin     String?           @unique
+  status        SessionStatus     @default(LOBBY)
+  allowLateJoin Boolean           @default(false)
+  currentIndex  Int               @default(-1)
+  createdAt     DateTime          @default(now())
+  expiresAt     DateTime
+  startedAt     DateTime?
+  autoAdvance     Boolean @default(true)
+  showLeaderboard Boolean @default(true)
+  pausedAt        DateTime?
+  results         GameResult[]
+  endedAt       DateTime?
+  quiz          Quiz?             @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  host          User              @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  questions     SessionQuestion[]
+  participants  GameParticipant[]
+
+  @@index([hostId])
+}
+
+model SessionQuestion {
+  id         String              @id @default(cuid())
+  sessionId  String
+  orderIndex Int
+  snapshot   Json
+  openedAt   DateTime?
+  deadlineAt DateTime?
+  closedAt   DateTime?
+  session    GameSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  answers    ParticipantAnswer[]
+
+  @@unique([sessionId, orderIndex])
+}
+
+model GameParticipant {
+  id          String              @id @default(cuid())
+  sessionId   String
+  userId      String?
+  nickname    String
+  nicknameKey String
+  tokenHash   String              @unique
+  status      ParticipantStatus   @default(ACTIVE)
+  joinedAt    DateTime            @default(now())
+  session     GameSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user        User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  answers     ParticipantAnswer[]
+  result      GameResult?
+
+  @@unique([sessionId, nicknameKey])
+}
+
+model ParticipantAnswer {
+  id                String          @id @default(cuid())
+  participantId     String
+  sessionQuestionId String
+  selected          Int
+  isCorrect         Boolean
+  submittedAt       DateTime
+  awardedPoints     Int             @default(0)
+  responseMs        Int?
+  participant       GameParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  question          SessionQuestion @relation(fields: [sessionQuestionId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, sessionQuestionId])
+}
+
+model GameResult {
+  id            String          @id @default(cuid())
+  sessionId     String
+  participantId String          @unique
+  totalScore    Int
+  rank          Int
+  completedAt   DateTime        @default(now())
+  session       GameSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  participant   GameParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  action       String
+  resourceType String
+  resourceId   String
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
