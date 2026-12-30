@@ -152,20 +152,28 @@ export async function resume(sessionId: string) {
 }
 
 export async function submitAnswer(token: string, questionId: string, selected: number) {
-  const receivedAt = new Date();
   const player = await playerForToken(token);
-  const q = await db.sessionQuestion.findFirst({
-    where: { id: questionId, sessionId: player.sessionId, session: { status: "RUNNING" } },
-  });
-  if (!q?.deadlineAt || q.closedAt || receivedAt > q.deadlineAt) return fail("Time is up for this question.");
-  const snap = q.snapshot as Snapshot;
-  const option = snap.options[selected];
-  if (!option) return fail("Choose one of the answers.");
   try {
-    await db.participantAnswer.create({
-      data: { participantId: player.id, sessionQuestionId: q.id, selected, isCorrect: option.isCorrect, submittedAt: receivedAt,
-        responseMs: Math.max(0, snap.timeLimit * 1000 - (q.deadlineAt.getTime() - receivedAt.getTime())),
-        awardedPoints: score(option.isCorrect, snap.points, q.deadlineAt.getTime() - receivedAt.getTime(), snap.timeLimit * 1000) },
+    await db.$transaction(async (tx) => {
+      // Serialise submissions with closeQuestion(): both operations lock this row.
+      // If closure wins, the locked read below sees closedAt; if submission wins,
+      // the answer is committed before closure can acquire the lock.
+      await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "SessionQuestion" WHERE "id" = ${questionId} FOR UPDATE
+      `;
+      const receivedAt = new Date();
+      const q = await tx.sessionQuestion.findFirst({
+        where: { id: questionId, sessionId: player.sessionId, session: { status: "RUNNING" } },
+      });
+      if (!q?.deadlineAt || q.closedAt || receivedAt > q.deadlineAt) return fail("Time is up for this question.");
+      const snap = q.snapshot as Snapshot;
+      const option = snap.options[selected];
+      if (!option) return fail("Choose one of the answers.");
+      await tx.participantAnswer.create({
+        data: { participantId: player.id, sessionQuestionId: q.id, selected, isCorrect: option.isCorrect, submittedAt: receivedAt,
+          responseMs: Math.max(0, snap.timeLimit * 1000 - (q.deadlineAt.getTime() - receivedAt.getTime())),
+          awardedPoints: score(option.isCorrect, snap.points, q.deadlineAt.getTime() - receivedAt.getTime(), snap.timeLimit * 1000) },
+      });
     });
   } catch (e) {
     if (isDuplicate(e)) return fail("You already answered this question.");
