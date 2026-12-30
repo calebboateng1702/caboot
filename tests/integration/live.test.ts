@@ -55,6 +55,32 @@ describe("live game rules against PostgreSQL", () => {
     expect(data.players[0]).toMatchObject({ correct: 1, answered: 1 });
     expect(data.questions.map((x) => x.accuracy)).toEqual([100, 0]);
     expect(toCsv(data)).toContain('"Ama"');
+    
+    // Race an answer against closure. The row lock must make the outcome
+    // deterministic: either the answer commits before close, or it is rejected.
+    const raceQuiz = await db.quiz.create({ data: { ownerId: host.id, title: "Race", status: "PUBLISHED", questions: { create: [{
+      type: "TRUE_FALSE", prompt: "Race question", orderIndex: 0,
+      options: { create: [{ text: "True", orderIndex: 0, isCorrect: true }, { text: "False", orderIndex: 1 }] },
+    }] } } });
+    const raceSession = (await game.createSession(host.id, raceQuiz.id))!;
+    const racePlayer = await game.join(raceSession.pin, "RacePlayer");
+    const raceQuestion = (await game.advance(raceSession.id))!;
+    const race = await Promise.allSettled([
+      game.submitAnswer(racePlayer.token, raceQuestion.id, 0),
+      game.closeQuestion(raceSession.id, raceQuestion.id),
+    ]);
+    const storedRaceAnswer = await db.participantAnswer.findUnique({
+      where: { participantId_sessionQuestionId: { participantId: racePlayer.participantId, sessionQuestionId: raceQuestion.id } },
+    });
+    const closedRaceQuestion = await db.sessionQuestion.findUniqueOrThrow({ where: { id: raceQuestion.id } });
+    expect(closedRaceQuestion.closedAt).not.toBeNull();
+    if (race[0].status === "fulfilled") {
+      expect(storedRaceAnswer).not.toBeNull();
+      expect(storedRaceAnswer!.submittedAt.getTime()).toBeLessThanOrEqual(closedRaceQuestion.closedAt!.getTime());
+    } else {
+      expect(storedRaceAnswer).toBeNull();
+    }
+
     expect(await setSuspended(host.id, host.id, true)).toBe(false); // not an admin
   });
 });
