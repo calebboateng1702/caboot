@@ -238,7 +238,7 @@ export async function views(sessionId: string, connected: Set<string>) {
       ...base, question: playerQuestion,
       nickname: p.nickname, selected: answer?.selected ?? null, score: me.score,
       gained: question?.reveal ? (answer?.awardedPoints ?? 0) : null,
-      rank: visible ? me.rank : null, top: done ? board.slice(0, 3) : [],
+      rank: visible ? me.rank : null, top: visible ? board.slice(0, 5) : [],
     }];
   }));
   return { host, players };
