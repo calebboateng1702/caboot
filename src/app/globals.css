@@ -74,3 +74,88 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Live-game motion: lightweight feedback that respects reduced-motion settings. */
+@keyframes caboot-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes caboot-pop {
+  0% { opacity: 0; transform: scale(.82) translateY(8px); }
+  70% { transform: scale(1.035) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes caboot-selected {
+  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(25,33,58,.18); }
+  to { transform: scale(1.025); box-shadow: 0 0 0 7px rgba(25,33,58,.10); }
+}
+@keyframes caboot-tick {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes caboot-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes caboot-celebrate {
+  0% { transform: translateY(10px) scale(.92); opacity: 0; }
+  65% { transform: translateY(-4px) scale(1.04); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Player answer pads enter with a short stagger. */
+button[aria-label^="Answer "] {
+  animation: caboot-pop .42s cubic-bezier(.2,.8,.2,1) both;
+}
+button[aria-label^="Answer "]:nth-of-type(1) { animation-delay: 0ms; }
+button[aria-label^="Answer "]:nth-of-type(2) { animation-delay: 55ms; }
+button[aria-label^="Answer "]:nth-of-type(3) { animation-delay: 110ms; }
+button[aria-label^="Answer "]:nth-of-type(4) { animation-delay: 165ms; }
+button[aria-label^="Answer "]:nth-of-type(5) { animation-delay: 220ms; }
+button[aria-label^="Answer "]:nth-of-type(6) { animation-delay: 275ms; }
+button[aria-label^="Answer "][aria-pressed="true"] {
+  animation: caboot-selected .55s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+/* Timer feedback becomes more noticeable near the deadline. */
+main .min-w-16 {
+  transition: background-color .2s ease, color .2s ease;
+}
+main .min-w-16 p:last-child {
+  animation: caboot-tick .32s ease-out;
+}
+
+/* Question panels and reveal states enter cleanly instead of appearing abruptly. */
+section.surface.overflow-hidden > div:last-child {
+  animation: caboot-enter .35s ease-out both;
+}
+main section.surface:not(.overflow-hidden) > ol > li,
+main section.surface ol > li {
+  animation: caboot-rise .38s ease-out both;
+}
+main section.surface ol > li:nth-child(2) { animation-delay: 60ms; }
+main section.surface ol > li:nth-child(3) { animation-delay: 120ms; }
+main section.surface ol > li:nth-child(4) { animation-delay: 180ms; }
+main section.surface ol > li:nth-child(5) { animation-delay: 240ms; }
+
+/* Podium blocks celebrate the final result with a gentle rise. */
+section[aria-label] .bg-grape\/10 {
+  animation: caboot-celebrate .55s cubic-bezier(.2,.8,.2,1) both;
+}
+section[aria-label] > div:last-child > div:nth-child(1) .bg-grape\/10 { animation-delay: 90ms; }
+section[aria-label] > div:last-child > div:nth-child(2) .bg-grape\/10 { animation-delay: 0ms; }
+section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 { animation-delay: 180ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  button[aria-label^="Answer "],
+  button[aria-label^="Answer "][aria-pressed="true"],
+  main .min-w-16 p:last-child,
+  section.surface.overflow-hidden > div:last-child,
+  main section.surface ol > li,
+  section[aria-label] .bg-grape\/10 {
+    animation: none !important;
+  }
+}
