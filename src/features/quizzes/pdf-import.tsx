@@ -41,9 +41,9 @@ export function PdfQuizImport({ onImport }: { onImport: (result: ImportResult) =
   return (
     <section className="surface overflow-hidden">
       <div className="border-b border-[var(--caboot-border)] bg-paper/70 px-5 py-4 sm:px-6">
-        <p className="eyebrow">AI quiz builder</p>
+        <p className="eyebrow">Gemini AI · Free tier</p>
         <h2 className="mt-1 text-xl font-bold">Turn a PDF into a quiz</h2>
-        <p className="mt-1 text-sm text-muted">Upload lecture notes, textbooks or question papers. CABOOT will prepare questions in this editor.</p>
+        <p className="mt-1 text-sm text-muted">Upload lecture notes, textbooks or question papers. Gemini will prepare questions in this editor.</p>
       </div>
       <div className="stack p-5 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
