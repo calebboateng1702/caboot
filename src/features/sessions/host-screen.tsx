@@ -7,66 +7,33 @@ import { useGame, useSecondsLeft } from "./use-game";
 export function HostScreen({ sessionId, ticket }: { sessionId: string; ticket: string }) {
   const { state, online, error, send } = useGame<HostState>("host:join", () => ({ sessionId, ticket }));
   const seconds = useSecondsLeft(state?.question?.remainingMs, state);
-  if (!state) return <p role="status">{error || "Connecting to the game server…"}</p>;
+  if (!state) return <div className="mx-auto max-w-md px-4 py-20 text-center"><span className="mx-auto grid size-12 animate-pulse place-items-center rounded-2xl bg-grape/10 text-xl text-grape">✦</span><p role="status" className="mt-4 font-semibold">{error || "Connecting to the live game…"}</p><p className="mt-2 text-sm text-muted">The host console will appear when the connection is ready.</p></div>;
   const q = state.question;
   const over = state.status === "COMPLETED" || state.status === "CANCELLED";
   return (
-    <div className="stack">
-      <h1>{state.title}</h1>
-      {!online && <p role="status" className="notice bg-sun">Reconnecting…</p>}
-      {error && <p role="alert" className="notice bg-coral">{error}</p>}
-      {over ? (
-        <><p>This game has ended.</p><Leaderboard rows={state.leaderboard} title="Final ranking" /><Link href="/dashboard/quizzes" className="underline">Back to quizzes</Link></>
-      ) : (
-        <>
-          <p className="rounded-3xl bg-grape p-6 text-center text-white">Game PIN
-            <strong className="block font-display text-6xl tracking-widest">{state.pin}</strong>
-          </p>
-          {q && (
-            <section className="stack">
-              <h2>{q.number} of {state.total}: {q.prompt}</h2>
-              <ul className="stack">{q.options.map((o, i) => (
-                <li key={i} className={`flex justify-between gap-3 rounded-lg border-2 px-4 py-2 ${q.reveal?.correct === i ? "border-ink bg-leaf" : "border-ink/20"}`}>
-                  <span>{o}{q.reveal?.correct === i && " (correct)"}</span>
-                  {q.reveal && <span>{q.reveal.counts[i]} chose this</span>}
-                </li>
-              ))}</ul>
-              <p role="status">{state.status === "PAUSED" ? "Paused." : q.open ? `${seconds} seconds left.` : "Question closed."} {state.answered} answered.</p>
-              {q.reveal?.explanation && <p>{q.reveal.explanation}</p>}
-              {q.reveal && <Leaderboard rows={state.leaderboard} title="Leaderboard" />}
-            </section>
-          )}
-          <div className="flex flex-wrap gap-3">
-            {state.status === "LOBBY" && <button className="btn" onClick={() => send("host:start")}>Start game</button>}
-            {q?.open && <button className="btn" onClick={() => send("host:close-question")}>Close question</button>}
-            {state.status === "RUNNING" && <button className="btn btn-quiet" onClick={() => send("host:pause")}>Pause</button>}
-            {state.status === "PAUSED" && <button className="btn" onClick={() => send("host:resume")}>Resume</button>}
-            {state.status === "RUNNING" && q?.reveal && <button className="btn" onClick={() => send("host:next-question")}>{q.number === state.total ? "Finish game" : "Next question"}</button>}
-            <button className="btn btn-quiet" onClick={() => send("host:end")}>{state.status === "LOBBY" ? "Cancel game" : "End game"}</button>
+    <main className="page-shell max-w-7xl">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="eyebrow">Live host console</p><h1 className="mt-1 text-3xl sm:text-4xl">{state.title}</h1></div><div className="flex items-center gap-2"><span className={"pill " + (online ? "pill-green" : "pill-yellow")}>{online ? "Connected" : "Reconnecting…"}</span><Link href="/dashboard/quizzes" className="btn btn-quiet min-h-10 px-3 py-2 text-xs">Exit console</Link></div></div>
+      {error && <p role="alert" className="notice notice-error mb-5">{error}</p>}
+      {over ? <div className="surface p-6 sm:p-8"><p className="eyebrow">Session finished</p><h2 className="mt-2">That's a wrap!</h2><p className="mt-2 text-sm text-muted">This game has ended. Here is the final leaderboard.</p><div className="mt-6"><Leaderboard rows={state.leaderboard} title="Final rankings" /></div><Link href="/dashboard/reports" className="btn mt-6">View all reports</Link></div> : <>
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="stack">
+            <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8"><div className="pointer-events-none absolute -right-8 -top-20 size-64 rounded-full bg-grape/35 blur-3xl" /><div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-white/55">Players join at caboot</p><p className="mt-2 font-display text-6xl font-extrabold tracking-[.12em] text-white sm:text-7xl">{state.pin}</p><p className="mt-3 text-sm text-white/65">Enter this six-digit PIN on the Join a game page.</p></div><div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4"><p className="text-xs font-semibold text-white/60">Players in room</p><p className="font-display text-4xl font-extrabold">{state.players.length}</p></div></div></section>
+            {q ? <section className="surface p-5 sm:p-7"><div className="flex flex-wrap items-center justify-between gap-3"><span className="pill pill-purple">Question {q.number} of {state.total}</span><span className={"pill " + (q.open ? "pill-green" : "pill-yellow")}>{state.status === "PAUSED" ? "Paused" : q.open ? "Taking answers" : "Closed"}</span></div><h2 className="mt-5 text-2xl sm:text-3xl">{q.prompt}</h2><div className="mt-5 h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full bg-grape" style={{ width: ((q.number / Math.max(state.total, 1)) * 100) + "%" }} /></div><div className="mt-5 grid gap-3 sm:grid-cols-2">{q.options.map((o, i) => <div key={i} className={"flex items-center justify-between gap-3 rounded-2xl border p-4 text-sm font-semibold " + (q.reveal?.correct === i ? "border-leaf/40 bg-leaf/10" : "border-[var(--caboot-border)] bg-paper")}><span>{String.fromCharCode(65 + i)} · {o}{q.reveal?.correct === i && " ✓"}</span>{q.reveal && <span className="shrink-0 rounded-lg bg-white px-2 py-1 text-xs">{q.reveal.counts[i]} votes</span>}</div>)}</div><div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--caboot-border)] pt-4"><p className="text-sm text-muted">{state.status === "PAUSED" ? "Game paused" : q.open ? seconds + " seconds remaining" : "Question closed"} · <strong className="text-ink">{state.answered}</strong> answered</p>{q.reveal?.explanation && <p className="text-sm text-muted">{q.reveal.explanation}</p>}</div>{q.reveal && <div className="mt-5"><Leaderboard rows={state.leaderboard} title="Current leaderboard" /></div>}</section> : <section className="surface p-8 text-center"><span className="mx-auto grid size-14 place-items-center rounded-2xl bg-grape/10 text-2xl text-grape">✦</span><h2 className="mt-4">Your room is ready</h2><p className="mt-2 text-sm text-muted">Share the PIN with your learners. Start when everyone is in.</p></section>}
+            <section className="surface p-5 sm:p-6"><p className="eyebrow">Game controls</p><div className="mt-4 flex flex-wrap gap-2">
+              {state.status === "LOBBY" && <button className="btn" onClick={() => send("host:start")}>▶ Start game</button>}
+              {q?.open && <button className="btn" onClick={() => send("host:close-question")}>Close question</button>}
+              {state.status === "RUNNING" && <button className="btn btn-quiet" onClick={() => send("host:pause")}>Ⅱ Pause</button>}
+              {state.status === "PAUSED" && <button className="btn" onClick={() => send("host:resume")}>▶ Resume</button>}
+              {state.status === "RUNNING" && q?.reveal && <button className="btn" onClick={() => send("host:next-question")}>{q.number === state.total ? "Finish game →" : "Next question →"}</button>}
+              <button className="btn btn-danger" onClick={() => send("host:end")}>{state.status === "LOBBY" ? "Cancel game" : "End game"}</button>
+            </div></section>
           </div>
-          <label className="flex gap-2">
-            <input type="checkbox" checked={state.autoAdvance} onChange={(e) => send("host:settings", { autoAdvance: e.target.checked })} />
-            Move on automatically, 8 seconds after each question
-          </label>
-          <label className="flex gap-2">
-            <input type="checkbox" checked={state.showLeaderboard} onChange={(e) => send("host:settings", { showLeaderboard: e.target.checked })} />
-            Show the leaderboard after each question
-          </label>
-          <label className="flex gap-2">
-            <input type="checkbox" checked={state.allowLateJoin} onChange={(e) => send("host:late-join", { allow: e.target.checked })} />
-            Let players join after the game starts
-          </label>
-        </>
-      )}
-      <h2>Players: {state.players.length}</h2>
-      <ul className="flex flex-wrap gap-2">
-        {state.players.map((p) => (
-          <li key={p.id} className="rounded-full border-2 border-ink/20 bg-white px-4 py-1">
-            {p.nickname}{!p.connected && " (away)"}
-            {!over && <button className="ml-3 cursor-pointer underline" aria-label={`Remove ${p.nickname}`} onClick={() => send("host:remove", { participantId: p.id })}>Remove</button>}
-          </li>
-        ))}
-      </ul>
-    </div>
+          <aside className="stack">
+            <section className="surface p-5"><div className="flex items-center justify-between"><h3>Players</h3><span className="pill pill-purple">{state.players.length}</span></div>{state.players.length === 0 ? <p className="mt-4 text-sm leading-6 text-muted">Waiting for the first player to join. Keep the PIN visible.</p> : <ul className="mt-4 grid gap-2">{state.players.map((p) => <li key={p.id} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2.5"><span className="flex min-w-0 items-center gap-2 text-sm font-semibold"><span className={"size-2 shrink-0 rounded-full " + (p.connected ? "bg-leaf" : "bg-sun")} /><span className="truncate">{p.nickname}</span></span>{!over && <button className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-[#ad3048] hover:bg-coral/10" aria-label={"Remove " + p.nickname} onClick={() => send("host:remove", { participantId: p.id })}>Remove</button>}</li>)}</ul>}</section>
+            <section className="surface p-5"><h3>Game settings</h3><div className="mt-4 grid gap-4 text-sm"><label className="flex items-start gap-3"><input className="mt-1 size-4 accent-grape" type="checkbox" checked={state.autoAdvance} onChange={(e) => send("host:settings", { autoAdvance: e.target.checked })} /><span><strong className="block">Auto-advance</strong><span className="text-xs leading-5 text-muted">Move on 8 seconds after each question.</span></span></label><label className="flex items-start gap-3"><input className="mt-1 size-4 accent-grape" type="checkbox" checked={state.showLeaderboard} onChange={(e) => send("host:settings", { showLeaderboard: e.target.checked })} /><span><strong className="block">Show leaderboard</strong><span className="text-xs leading-5 text-muted">Reveal rankings after each question.</span></span></label><label className="flex items-start gap-3"><input className="mt-1 size-4 accent-grape" type="checkbox" checked={state.allowLateJoin} onChange={(e) => send("host:late-join", { allow: e.target.checked })} /><span><strong className="block">Allow late joiners</strong><span className="text-xs leading-5 text-muted">Let players enter after the game starts.</span></span></label></div></section>
+          </aside>
+        </div>
+      </>}
+    </main>
   );
 }
