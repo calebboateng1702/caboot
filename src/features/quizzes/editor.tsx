@@ -16,7 +16,6 @@ export function QuizEditor({ id, version, status, initial }: {
 }) {
   const router = useRouter();
   const [quiz, setQuiz] = useState(initial);
-  // Stable React keys, so fields stay with their question when reordered.
   const [keys, setKeys] = useState(() => initial.questions.map((_, i) => i));
   const [saved, setSaved] = useState({ version, status, json: JSON.stringify(initial) });
   const [errors, setErrors] = useState<string[]>([]);
@@ -51,98 +50,48 @@ export function QuizEditor({ id, version, status, initial }: {
       if (!result.ok) return setErrors(result.errors);
       setErrors([]);
       setSaved({ version: result.version, status: result.status, json: JSON.stringify(sent) });
-      if (!id) router.replace(`/dashboard/quizzes/${result.id}`);
+      if (!id) router.replace("/dashboard/quizzes/" + result.id);
     });
   }
 
   const published = saved.status === "PUBLISHED";
   return (
-    <fieldset disabled={pending} className="stack min-w-0">
-      <label className="field"><span>Quiz title</span>
-        <input value={quiz.title} maxLength={120} onChange={(e) => setQuiz({ ...quiz, title: e.target.value })} />
-      </label>
-      <label className="field"><span>Description (optional)</span>
-        <input value={quiz.description} maxLength={500} onChange={(e) => setQuiz({ ...quiz, description: e.target.value })} />
-      </label>
+    <fieldset disabled={pending} className="stack min-w-0 border-0 p-0">
+      <div className="surface p-5 sm:p-7">
+        <div className="mb-5 flex items-center justify-between gap-3"><div><p className="eyebrow">Quiz details</p><h2 className="mt-1 text-2xl">Set the scene</h2></div><span className={"pill " + (published ? "pill-green" : "pill-yellow")}>{published ? "Published" : "Draft"}</span></div>
+        <div className="grid gap-4">
+          <label className="field"><span>Quiz title</span><input value={quiz.title} maxLength={120} onChange={(e) => setQuiz({ ...quiz, title: e.target.value })} placeholder="e.g. Science: The Solar System" /></label>
+          <label className="field"><span>Description <span className="font-normal text-muted">(optional)</span></span><textarea rows={3} value={quiz.description} maxLength={500} onChange={(e) => setQuiz({ ...quiz, description: e.target.value })} placeholder="What will learners practise in this quiz?" /></label>
+        </div>
+      </div>
+
+      <div className="section-heading"><div><p className="eyebrow">Question builder</p><h2 className="mt-1">Build your questions</h2><p className="mt-2 text-sm text-muted">Add prompts, set a timer and choose the correct answer.</p></div><span className="pill pill-purple">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span></div>
 
       {quiz.questions.map((q, i) => (
-        <section key={keys[i]} aria-label={`Question ${i + 1}`} className="stack rounded-2xl border-2 border-ink/10 bg-white p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2>Question {i + 1}</h2>
-            <div className="flex gap-3 underline">
-              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="disabled:opacity-30">Move up</button>
-              <button type="button" disabled={i === quiz.questions.length - 1} onClick={() => move(i, 1)} className="disabled:opacity-30">Move down</button>
-              <button type="button" onClick={() => {
-                setKeys(keys.filter((_, n) => n !== i));
-                setQuestions(quiz.questions.filter((_, n) => n !== i));
-              }}>Remove</button>
+        <section key={keys[i]} aria-label={"Question " + (i + 1)} className="surface min-w-0 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--caboot-border)] bg-paper/70 px-4 py-4 sm:px-6">
+            <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-grape text-sm font-extrabold text-white">{String(i + 1).padStart(2, "0")}</span><div><p className="font-bold">Question {i + 1}</p><p className="text-xs text-muted">{q.type === "TRUE_FALSE" ? "True or false" : "Multiple choice"}</p></div></div>
+            <div className="flex items-center gap-1"><button type="button" aria-label={"Move question " + (i + 1) + " up"} title="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-grape disabled:opacity-30">↑</button><button type="button" aria-label={"Move question " + (i + 1) + " down"} title="Move down" disabled={i === quiz.questions.length - 1} onClick={() => move(i, 1)} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-grape disabled:opacity-30">↓</button><button type="button" onClick={() => { setKeys(keys.filter((_, n) => n !== i)); setQuestions(quiz.questions.filter((_, n) => n !== i)); }} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#ad3048] hover:bg-coral/10">Remove</button></div>
+          </div>
+          <div className="stack p-4 sm:p-6">
+            <label className="field"><span>Question text</span><textarea rows={2} value={q.prompt} maxLength={300} onChange={(e) => patch(i, { prompt: e.target.value })} placeholder="Write a clear question…" /></label>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="field"><span>Question type</span><select value={q.type} onChange={(e) => { const type = e.target.value as QuestionDraft["type"]; patch(i, { type, options: type === "TRUE_FALSE" ? [{ text: "True", isCorrect: false }, { text: "False", isCorrect: false }] : blankQuestion().options }); }}><option value="MULTIPLE_CHOICE">Multiple choice</option><option value="TRUE_FALSE">True or false</option></select></label>
+              <label className="field"><span>Time limit</span><select value={q.timeLimit} onChange={(e) => patch(i, { timeLimit: Number(e.target.value) })}>{TIME_LIMITS.map((t) => <option key={t} value={t}>{t} seconds</option>)}</select></label>
+              <label className="field"><span>Points</span><select value={q.points} onChange={(e) => patch(i, { points: Number(e.target.value) })}>{POINTS.map((p) => <option key={p} value={p}>{p.toLocaleString()} points</option>)}</select></label>
             </div>
+            <fieldset className="min-w-0 border-0 p-0"><legend className="mb-3 text-sm font-bold">Answer options <span className="font-normal text-muted">— choose the correct answer</span></legend><div className="grid gap-2 sm:grid-cols-2">
+              {q.options.map((o, n) => <div key={n} className={"flex min-w-0 items-center gap-3 rounded-xl border border-[var(--caboot-border)] border-l-4 bg-white p-2.5 " + COLOURS[n % 4]}><input type="radio" name={"correct-" + keys[i]} checked={o.isCorrect} className="size-4 shrink-0 accent-grape" aria-label={"Answer " + (n + 1) + " is correct"} onChange={() => patch(i, { options: q.options.map((x, m) => ({ ...x, isCorrect: m === n })) })} /><input value={o.text} maxLength={120} readOnly={q.type === "TRUE_FALSE"} aria-label={"Answer " + (n + 1)} placeholder={"Option " + (n + 1)} className="min-w-0 flex-1 border-0 bg-transparent px-1 py-2 text-sm outline-none" onChange={(e) => patch(i, { options: q.options.map((x, m) => (m === n ? { ...x, text: e.target.value } : x)) })} />{q.type === "MULTIPLE_CHOICE" && q.options.length > 2 && <button type="button" aria-label={"Remove answer " + (n + 1)} className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-coral/10 hover:text-[#ad3048]" onClick={() => patch(i, { options: q.options.filter((_, m) => m !== n) })}>×</button>}</div>)}
+            </div>{q.type === "MULTIPLE_CHOICE" && q.options.length < 6 && <button type="button" className="mt-3 text-sm font-semibold text-grape hover:underline" onClick={() => patch(i, { options: [...q.options, blankOption()] })}>＋ Add another option</button>}</fieldset>
+            <label className="field"><span>Answer explanation <span className="font-normal text-muted">(optional)</span></span><input value={q.explanation} maxLength={500} onChange={(e) => patch(i, { explanation: e.target.value })} placeholder="Explain why this answer is correct…" /></label>
           </div>
-          <label className="field"><span>Question text</span>
-            <input value={q.prompt} maxLength={300} onChange={(e) => patch(i, { prompt: e.target.value })} />
-          </label>
-          <div className="flex flex-wrap gap-4">
-            <label className="field"><span>Type</span>
-              <select value={q.type} onChange={(e) => {
-                const type = e.target.value as QuestionDraft["type"];
-                patch(i, { type, options: type === "TRUE_FALSE"
-                  ? [{ text: "True", isCorrect: false }, { text: "False", isCorrect: false }]
-                  : blankQuestion().options });
-              }}>
-                <option value="MULTIPLE_CHOICE">Multiple choice</option>
-                <option value="TRUE_FALSE">True or false</option>
-              </select>
-            </label>
-            <label className="field"><span>Time limit</span>
-              <select value={q.timeLimit} onChange={(e) => patch(i, { timeLimit: Number(e.target.value) })}>
-                {TIME_LIMITS.map((t) => <option key={t} value={t}>{t} seconds</option>)}
-              </select>
-            </label>
-            <label className="field"><span>Points</span>
-              <select value={q.points} onChange={(e) => patch(i, { points: Number(e.target.value) })}>
-                {POINTS.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
-            </label>
-          </div>
-          <fieldset className="flex min-w-0 flex-col gap-2">
-            <legend className="mb-2 font-medium">Answers (select the correct one)</legend>
-            {q.options.map((o, n) => (
-              <div key={n} className={`flex items-center gap-3 rounded-lg border-l-8 pl-3 ${COLOURS[n % 4]}`}>
-                <input type="radio" name={`correct-${keys[i]}`} checked={o.isCorrect} className="size-5 shrink-0"
-                  aria-label={`Answer ${n + 1} is correct`}
-                  onChange={() => patch(i, { options: q.options.map((x, m) => ({ ...x, isCorrect: m === n })) })} />
-                <input value={o.text} maxLength={120} readOnly={q.type === "TRUE_FALSE"} aria-label={`Answer ${n + 1}`}
-                  className="min-w-0 flex-1 rounded-lg border-2 border-ink/25 px-3 py-2"
-                  onChange={(e) => patch(i, { options: q.options.map((x, m) => (m === n ? { ...x, text: e.target.value } : x)) })} />
-                {q.type === "MULTIPLE_CHOICE" && q.options.length > 2 && (
-                  <button type="button" aria-label={`Remove answer ${n + 1}`} className="underline"
-                    onClick={() => patch(i, { options: q.options.filter((_, m) => m !== n) })}>Remove</button>
-                )}
-              </div>
-            ))}
-            {q.type === "MULTIPLE_CHOICE" && q.options.length < 6 && (
-              <button type="button" className="self-start underline" onClick={() => patch(i, { options: [...q.options, blankOption()] })}>Add answer</button>
-            )}
-          </fieldset>
-          <label className="field"><span>Explanation (optional)</span>
-            <input value={q.explanation} maxLength={500} onChange={(e) => patch(i, { explanation: e.target.value })} />
-          </label>
         </section>
       ))}
 
-      <button type="button" className="btn btn-quiet self-start" onClick={() => {
-        setKeys([...keys, Math.max(-1, ...keys) + 1]);
-        setQuestions([...quiz.questions, blankQuestion()]);
-      }}>Add question</button>
+      <button type="button" className="surface-soft flex min-h-16 items-center justify-center gap-2 border-dashed px-5 text-sm font-bold text-grape hover:border-grape/40 hover:bg-grape/5" onClick={() => { setKeys([...keys, Math.max(-1, ...keys) + 1]); setQuestions([...quiz.questions, blankQuestion()]); }}>＋ Add a question</button>
 
-      {errors.length > 0 && (
-        <ul role="alert" className="notice bg-coral">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
-      )}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn" onClick={() => save(false)}>{published ? "Save changes" : "Save draft"}</button>
-        {!published && <button type="button" className="btn" onClick={() => save(true)}>Publish</button>}
-        <p role="status">{pending ? "Saving…" : dirty ? "Unsaved changes" : saved.version ? (published ? "Published" : "Draft saved") : ""}</p>
-      </div>
+      {errors.length > 0 && <ul role="alert" className="notice notice-error">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+      <div className="surface sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 p-3 sm:px-5"><p role="status" className="text-xs font-semibold text-muted">{pending ? "Saving your quiz…" : dirty ? "You have unsaved changes" : saved.version ? (published ? "All changes saved · Published" : "All changes saved · Draft") : "Ready to save"}</p><div className="flex flex-wrap gap-2"><button type="button" className="btn btn-quiet min-h-10 px-4 py-2 text-xs" onClick={() => save(false)}>{published ? "Save changes" : "Save draft"}</button>{!published && <button type="button" className="btn min-h-10 px-4 py-2 text-xs" onClick={() => save(true)}>Publish quiz ↗</button>}</div></div>
     </fieldset>
   );
 }
