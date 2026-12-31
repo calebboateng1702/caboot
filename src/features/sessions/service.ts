@@ -226,8 +226,16 @@ export async function views(sessionId: string, connected: Set<string>) {
   const players = new Map<string, PlayerState>(session.participants.map((p) => {
     const answer = answers.find((a) => a.participantId === p.id);
     const me = board.find((b) => b.id === p.id)!;
+    const playerQuestion = question && {
+      id: question.id,
+      number: question.number,
+      optionCount: question.options.length,
+      open: question.open,
+      remainingMs: question.remainingMs,
+      reveal: question.reveal && { correct: question.reveal.correct, explanation: question.reveal.explanation },
+    };
     return [p.id, {
-      ...base, question: question && { ...question, reveal: question.reveal && { ...question.reveal, counts: [] } },
+      ...base, question: playerQuestion,
       nickname: p.nickname, selected: answer?.selected ?? null, score: me.score,
       gained: question?.reveal ? (answer?.awardedPoints ?? 0) : null,
       rank: visible ? me.rank : null, top: done ? board.slice(0, 3) : [],
