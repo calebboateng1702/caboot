@@ -13,6 +13,7 @@ export function useGame<S>(event: string, payload: () => object | null) {
   const [online, setOnline] = useState(false);
   const [error, setError] = useState("");
   const [removed, setRemoved] = useState(false);
+  const [lastReaction, setLastReaction] = useState<{ participantId: string; nickname: string; avatar: string; reaction: string; at: number } | null>(null);
 
   useEffect(() => {
     const s = io(realtimeUrl());
@@ -25,6 +26,7 @@ export function useGame<S>(event: string, payload: () => object | null) {
     });
     s.on("disconnect", () => setOnline(false));
     s.on("session:state", setState);
+    s.on("session:reaction", setLastReaction);
     s.on("removed", () => setRemoved(true));
     return () => { s.disconnect(); };
   }, [event]);
@@ -32,7 +34,7 @@ export function useGame<S>(event: string, payload: () => object | null) {
   const send = useCallback((name: string, data: object = {}) => {
     socket.current?.emit(name, data, (r: Reply) => setError(r.ok ? "" : r.error));
   }, []);
-  return { state, online, error, removed, send };
+  return { state, online, error, removed, send, lastReaction };
 }
 
 export function useSecondsLeft(remainingMs: number | undefined, state: unknown) {
