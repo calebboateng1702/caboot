@@ -6,15 +6,14 @@ export const metadata = { title: "Sign in" };
 export default async function Login({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   const { reset } = await searchParams;
   return (
-    <>
-      <h1>Sign in</h1>
-      {reset && <p role="status" className="notice bg-leaf">Password changed. Sign in with the new one.</p>}
+    <div className="stack gap-5">
+      <div><p className="eyebrow">Welcome back</p><h1 className="mt-2 text-3xl sm:text-4xl">Sign in to CABOOT.</h1><p className="mt-2 text-sm leading-6 text-muted">Pick up where your next great lesson left off.</p></div>
+      {reset && <p role="status" className="notice notice-success">Password changed. Sign in with your new password.</p>}
       <AuthForm action={loginAction} submit="Sign in" fields={[
         { name: "email", label: "Email", type: "email", autoComplete: "email" },
         { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
       ]} />
-      <Link href="/forgot-password" className="underline">Forgot your password?</Link>
-      <Link href="/register" className="underline">Create an account</Link>
-    </>
+      <div className="flex flex-wrap justify-between gap-3 text-sm"><Link href="/forgot-password" className="font-semibold text-grape hover:underline">Forgot your password?</Link><Link href="/register" className="font-semibold text-grape hover:underline">Create an account →</Link></div>
+    </div>
   );
 }
