@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Leaderboard } from "./leaderboard";
+import { Podium } from "./podium";
 import type { HostState } from "./types";
 import { useGame, useSecondsLeft } from "./use-game";
 
@@ -14,7 +15,7 @@ export function HostScreen({ sessionId, ticket }: { sessionId: string; ticket: s
     <main className="page-shell max-w-7xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="eyebrow">Live host console</p><h1 className="mt-1 text-3xl sm:text-4xl">{state.title}</h1></div><div className="flex items-center gap-2"><span className={"pill " + (online ? "pill-green" : "pill-yellow")}>{online ? "Connected" : "Reconnecting…"}</span><Link href="/dashboard/quizzes" className="btn btn-quiet min-h-10 px-3 py-2 text-xs">Exit console</Link></div></div>
       {error && <p role="alert" className="notice notice-error mb-5">{error}</p>}
-      {over ? <div className="surface p-6 sm:p-8"><p className="eyebrow">Session finished</p><h2 className="mt-2">That's a wrap!</h2><p className="mt-2 text-sm text-muted">This game has ended. Here is the final leaderboard.</p><div className="mt-6"><Leaderboard rows={state.leaderboard} title="Final rankings" /></div><Link href="/dashboard/reports" className="btn mt-6">View all reports</Link></div> : <>
+      {over ? <div className="surface p-6 sm:p-8"><p className="eyebrow">Session finished</p><h2 className="mt-2">That's a wrap!</h2><p className="mt-2 text-sm text-muted">This game has ended. Here is the final leaderboard.</p><div className="mt-6"><Podium rows={state.leaderboard} title="Final podium" /><div className="mt-8"><Leaderboard rows={state.leaderboard} title="Full rankings" /></div></div><Link href="/dashboard/reports" className="btn mt-6">View all reports</Link></div> : <>
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="stack">
             <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8"><div className="pointer-events-none absolute -right-8 -top-20 size-64 rounded-full bg-grape/35 blur-3xl" /><div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-white/55">Players join at caboot</p><p className="mt-2 font-display text-6xl font-extrabold tracking-[.12em] text-white sm:text-7xl">{state.pin}</p><p className="mt-3 text-sm text-white/65">Enter this six-digit PIN on the Join a game page.</p></div><div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4"><p className="text-xs font-semibold text-white/60">Players in room</p><p className="font-display text-4xl font-extrabold">{state.players.length}</p></div></div></section>
