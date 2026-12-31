@@ -31,15 +31,12 @@ const outputSchema = z.object({
 
 const jsonSchema = {
   type: "object",
-  additionalProperties: false,
   required: ["title", "description", "questions"],
   properties: {
     title: { type: "string" },
     description: { type: "string" },
     questions: {
       type: "array",
-      minItems: 1,
-      maxItems: 30,
       items: {
         type: "object",
         additionalProperties: false,
