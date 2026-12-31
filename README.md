@@ -1,8 +1,8 @@
-# CABOOT!
+# CABEX Quiz
 
-**Learn. Play. Compete.**
+**Create. Play. Compete.**
 
-CABOOT! is a live quiz platform for classrooms, educators and training teams. Teachers create quizzes, host PIN-based live sessions, and review player performance. Players can join as guests using a game PIN; registered student accounts can retain their results.
+CABEX Quiz is an interactive quiz and live competition platform for individuals, educators, teams and organisations. It is a product of CABEX. Teachers create quizzes, host PIN-based live sessions, and review player performance. Players can join as guests using a game PIN; registered student accounts can retain their results.
 
 ## Current product capabilities
 
@@ -34,7 +34,7 @@ CABOOT! is a live quiz platform for classrooms, educators and training teams. Te
    Copy-Item .env.example .env
    ```
 
-3. Edit `.env` and set a database URL for a dedicated CABOOT database, plus a unique random `REALTIME_SECRET` of at least 32 characters. Do not reuse or commit passwords or secrets.
+3. Edit `.env` and set a database URL for a dedicated CABEX Quiz database, plus a unique random `REALTIME_SECRET` of at least 32 characters. Do not reuse or commit passwords or secrets.
 
    Generate a 32-byte secret in PowerShell:
 

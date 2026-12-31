@@ -13,9 +13,9 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-28 top-10 -z-10 size-[28rem] rounded-full bg-grape/10 blur-3xl" />
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
           <div className="max-w-2xl">
-            <span className="pill pill-purple mb-6">A little competition. A lot of learning.</span>
-            <h1 className="max-w-xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">Make every lesson a <span className="text-grape">game worth playing.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">CABOOT turns classroom quizzes into lively, real-time games. Create a quiz, share a PIN and watch your learners get involved.</p>
+            <span className="pill pill-purple mb-6">A smarter way to play, learn and compete.</span>
+            <h1 className="max-w-xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">Make every question a <span className="text-grape">challenge worth taking.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-muted sm:text-lg">CABEX Quiz turns classroom quizzes into lively, real-time games. Create a quiz, share a PIN and watch your learners get involved.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/register" className="btn min-h-13 px-6">Create your first quiz <span aria-hidden="true">↗</span></Link>
               <Link href="/join" className="btn btn-quiet min-h-13 px-6">I have a game PIN</Link>
@@ -58,7 +58,7 @@ export default function Home() {
       </section>
 
       <section className="pb-16 pt-8 sm:pb-24">
-        <div className="section-heading"><div><p className="eyebrow">How CABOOT works</p><h2 className="mt-2">From question to game in three steps.</h2></div><p className="max-w-md text-sm leading-7 text-muted">No complicated setup. Just a simple way to turn the room into an active learning space.</p></div>
+        <div className="section-heading"><div><p className="eyebrow">How CABEX Quiz works</p><h2 className="mt-2">From question to game in three steps.</h2></div><p className="max-w-md text-sm leading-7 text-muted">No complicated setup. Just a simple way to turn the room into an active learning space.</p></div>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {steps.map((step) => <article key={step.number} className="surface-soft p-6 sm:p-7"><span className={"grid size-12 place-items-center rounded-2xl text-sm font-extrabold " + step.tone}>{step.number}</span><h3 className="mt-6">{step.title}</h3><p className="mt-3 text-sm leading-7 text-muted">{step.body}</p></article>)}
         </div>
