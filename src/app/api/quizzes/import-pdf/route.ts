@@ -39,21 +39,17 @@ const jsonSchema = {
       type: "array",
       items: {
         type: "object",
-        additionalProperties: false,
         required: ["type", "prompt", "timeLimit", "points", "explanation", "options"],
         properties: {
           type: { type: "string", enum: ["MULTIPLE_CHOICE", "TRUE_FALSE"] },
           prompt: { type: "string" },
-          timeLimit: { type: "integer", enum: [5, 10, 20, 30, 45, 60, 90, 120] },
-          points: { type: "integer", enum: [0, 500, 1000, 2000] },
+          timeLimit: { type: "integer" },
+          points: { type: "integer" },
           explanation: { type: "string" },
           options: {
             type: "array",
-            minItems: 2,
-            maxItems: 6,
             items: {
               type: "object",
-              additionalProperties: false,
               required: ["text", "isCorrect"],
               properties: { text: { type: "string" }, isCorrect: { type: "boolean" } },
             },
