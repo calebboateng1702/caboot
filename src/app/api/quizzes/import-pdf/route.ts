@@ -68,18 +68,17 @@ const jsonSchema = {
 };
 
 function getOutputText(data: unknown): string {
-  const root = data as { output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
-  return (root.output ?? []).flatMap((item) => item.content ?? [])
-    .filter((part) => part.type === "output_text" && typeof part.text === "string")
-    .map((part) => part.text).join("\n");
+  const root = data as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+  return (root.candidates ?? []).flatMap((candidate) => candidate.content?.parts ?? [])
+    .map((part) => part.text ?? "").filter(Boolean).join("\n");
 }
 
 export async function POST(request: Request) {
   await requireTeacher();
 
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.GEMINI_API_KEY;
   if (!key) {
-    return NextResponse.json({ error: "PDF question generation is not configured yet. Add OPENAI_API_KEY to the server environment and restart CABOOT." }, { status: 503 });
+    return NextResponse.json({ error: "PDF question generation is not configured yet. Add GEMINI_API_KEY to the server environment and restart CABOOT." }, { status: 503 });
   }
 
   const form = await request.formData();
@@ -104,19 +103,22 @@ export async function POST(request: Request) {
     ? `Extract existing questions from this PDF. Preserve the original wording as closely as possible. Detect multiple-choice and true/false questions and their options. Use an answer key only when it is explicitly present in the PDF. If the correct answer is not stated or clearly marked, set isCorrect=false for every option; never guess. Skip headings, exercises that are not questions, and incomplete items. Return up to ${settings.data.count} questions.`
     : `Create ${settings.data.count} useful multiple-choice or true/false quiz questions based only on the material in this PDF. Difficulty: ${settings.data.difficulty}. Cover important ideas rather than trivial details. Every generated question must have exactly one correct option. Do not invent facts that are not supported by the PDF.`;
 
-  const upstream = await fetch("https://api.openai.com/v1/responses", {
+  const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "gpt-4.1-mini",
-      input: [{
+      contents: [{
         role: "user",
-        content: [
-          { type: "input_file", filename: file.name, file_data: `data:application/pdf;base64,${base64}` },
-          { type: "input_text", text: `${modePrompt}\n\nReturn a concise title and description. Set timeLimit to 20 and points to 1000 for every question. Add a short explanation when supported by the PDF. For TRUE_FALSE, use exactly the options True and False. Output only the requested schema.` },
+        parts: [
+          { inlineData: { mimeType: "application/pdf", data: base64 } },
+          { text: `${modePrompt}\n\nReturn a concise title and description. Set timeLimit to 20 and points to 1000 for every question. Add a short explanation when supported by the PDF. For TRUE_FALSE, use exactly the options True and False. Output only valid JSON matching the supplied schema.` },
         ],
       }],
-      text: { format: { type: "json_schema", name: "caboot_pdf_quiz", strict: true, schema: jsonSchema } },
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: jsonSchema,
+        temperature: 0.2,
+      },
     }),
     signal: AbortSignal.timeout(55_000),
   }).catch(() => null);
