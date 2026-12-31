@@ -166,3 +166,35 @@ section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 { animatio
 }
 .avatar-bounce { display: inline-block; transform-origin: 50% 85%; animation: caboot-avatar-bob 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .avatar-bounce { animation: none; } }
+
+
+/* Player reactions and host answer-stat feedback. */
+@keyframes caboot-reaction-correct {
+  0% { transform: scale(.55) rotate(-18deg); }
+  55% { transform: scale(1.35) rotate(12deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes caboot-reaction-try {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-5px) rotate(-10deg); }
+  40% { transform: translateX(5px) rotate(10deg); }
+  60% { transform: translateX(-3px) rotate(-6deg); }
+  80% { transform: translateX(3px) rotate(6deg); }
+}
+@keyframes caboot-reaction-countdown {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.28); }
+}
+@keyframes caboot-vote-pop {
+  0% { opacity: .45; transform: translateY(7px) scale(.82); }
+  70% { transform: translateY(-2px) scale(1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.caboot-reaction { display: inline-grid; place-items: center; transform-origin: center; }
+.caboot-reaction-correct { animation: caboot-reaction-correct .55s cubic-bezier(.2,.8,.2,1) both; }
+.caboot-reaction-try { animation: caboot-reaction-try .48s ease-in-out both; }
+.caboot-reaction-countdown { animation: caboot-reaction-countdown .55s ease-in-out infinite; }
+.caboot-vote-count { display: inline-block; animation: caboot-vote-pop .38s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .caboot-reaction-correct, .caboot-reaction-try, .caboot-reaction-countdown, .caboot-vote-count { animation: none !important; }
+}
