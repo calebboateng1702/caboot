@@ -76,12 +76,12 @@ io.on("connection", (socket) => {
     await broadcast(sessionId);
   }
 
-  on(socket, "participant:join", z.object({ pin: z.string().regex(/^\d{6}$/), nickname: z.string().max(40), ticket: z.string().max(300).optional() }),
-    async ({ pin, nickname, ticket }) => {
+  on(socket, "participant:join", z.object({ pin: z.string().regex(/^\d{6}$/), nickname: z.string().max(40), avatar: z.enum(["🦊","🐼","🐸","🦁","🐵","🐱","🐯","🐨","🐧","🦄","🐙","🐻"]).optional(), ticket: z.string().max(300).optional() }),
+    async ({ pin, nickname, avatar, ticket }) => {
       // A whole class can share one IP address, so only failures count against it.
       if (blocked.get(failedJoins)! > Date.now()) throw new game.GameError("Too many attempts. Wait a few minutes.");
       try {
-        const joined = await game.join(pin, nickname, ticket ? readTicket("player", ticket) : null);
+        const joined = await game.join(pin, nickname, ticket ? readTicket("player", ticket) : null, avatar);
         await broadcast(joined.sessionId);
         return { token: joined.token, participantId: joined.participantId };
       } catch (e) {
