@@ -3,7 +3,7 @@ import { requireTeacher } from "@/features/auth/current-user";
 import { z } from "zod";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const requestSchema = z.object({
   mode: z.enum(["extract", "generate"]),
@@ -96,27 +96,37 @@ export async function POST(request: Request) {
     ? `Extract existing questions from this PDF. Preserve the original wording as closely as possible. Detect multiple-choice and true/false questions and their options. Use an answer key only when it is explicitly present in the PDF. If the correct answer is not stated or clearly marked, set isCorrect=false for every option; never guess. Skip headings, exercises that are not questions, and incomplete items. Return up to ${settings.data.count} questions.`
     : `Create ${settings.data.count} useful multiple-choice or true/false quiz questions based only on the material in this PDF. Difficulty: ${settings.data.difficulty}. Cover important ideas rather than trivial details. Every generated question must have exactly one correct option. Do not invent facts that are not supported by the PDF.`;
 
-  const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
-    method: "POST",
-    headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{
-        role: "user",
-        parts: [
-          { inlineData: { mimeType: "application/pdf", data: base64 } },
-          { text: `${modePrompt}\n\nReturn a concise title and description. Set timeLimit to 20 and points to 1000 for every question. Add a short explanation when supported by the PDF. For TRUE_FALSE, use exactly the options True and False. Output only valid JSON matching the supplied schema.` },
-        ],
-      }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: jsonSchema,
-        temperature: 0.2,
-      },
-    }),
-    signal: AbortSignal.timeout(55_000),
-  }).catch(() => null);
+  let upstream: Response;
+  try {
+    upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [
+            { inlineData: { mimeType: "application/pdf", data: base64 } },
+            { text: `${modePrompt}\\n\\nReturn a concise title and description. Set timeLimit to 20 and points to 1000 for every question. Add a short explanation when supported by the PDF. For TRUE_FALSE, use exactly the options True and False. Output only valid JSON matching the supplied schema.` },
+          ],
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: jsonSchema,
+          temperature: 0.2,
+        },
+      }),
+      signal: AbortSignal.timeout(110_000),
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return NextResponse.json(
+      { error: timedOut
+        ? "Gemini took longer than 110 seconds to process this PDF. Try fewer questions or a shorter PDF."
+        : "CABOOT could not connect to Gemini. Check your internet connection and try again." },
+      { status: timedOut ? 504 : 502 },
+    );
+  }
 
-  if (!upstream) return NextResponse.json({ error: "The PDF request timed out or could not reach the AI service. Try a smaller PDF." }, { status: 504 });
   const responseData = await upstream.json().catch(() => ({})) as { error?: { message?: string } };
   if (!upstream.ok) {
     const message = responseData.error?.message ?? "The AI service could not process this PDF.";
