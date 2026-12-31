@@ -11,9 +11,13 @@ export type HostState = {
   question: LiveQuestion | null; answered: number; autoAdvance: boolean; showLeaderboard: boolean; leaderboard: Standing[];
   players: { id: string; nickname: string; connected: boolean }[];
 };
+export type PlayerQuestion = {
+  id: string; number: number; optionCount: number; open: boolean; remainingMs: number;
+  reveal?: { correct: number; explanation: string | null };
+};
 export type PlayerState = {
   title: string; nickname: string; status: Status; total: number;
-  question: LiveQuestion | null; selected: number | null;
+  question: PlayerQuestion | null; selected: number | null;
   score: number; gained: number | null; rank: number | null; top: Standing[];
 };
 export type Reply<T = object> = ({ ok: true } & T) | { ok: false; error: string };
