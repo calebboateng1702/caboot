@@ -7,7 +7,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { reset } = await searchParams;
   return (
     <div className="stack gap-5">
-      <div><p className="eyebrow">Welcome back</p><h1 className="mt-2 text-3xl sm:text-4xl">Sign in to CABOOT.</h1><p className="mt-2 text-sm leading-6 text-muted">Pick up where your next great lesson left off.</p></div>
+      <div><p className="eyebrow">Welcome back</p><h1 className="mt-2 text-3xl sm:text-4xl">Sign in to CABEX Quiz.</h1><p className="mt-2 text-sm leading-6 text-muted">Sign in to create, host and join interactive quiz experiences.</p></div>
       {reset && <p role="status" className="notice notice-success">Password changed. Sign in with your new password.</p>}
       <AuthForm action={loginAction} submit="Sign in" fields={[
         { name: "email", label: "Email", type: "email", autoComplete: "email" },

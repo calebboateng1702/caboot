@@ -6,7 +6,7 @@ export const metadata = { title: "Create account" };
 export default function Register() {
   return (
     <div className="stack gap-5">
-      <div><p className="eyebrow">Get started</p><h1 className="mt-2 text-3xl sm:text-4xl">Create your CABOOT account.</h1><p className="mt-2 text-sm leading-6 text-muted">A few details and you'll be ready to make learning more interactive.</p></div>
+      <div><p className="eyebrow">Get started</p><h1 className="mt-2 text-3xl sm:text-4xl">Create your CABEX Quiz account.</h1><p className="mt-2 text-sm leading-6 text-muted">Create your account and start building more engaging quiz experiences.</p></div>
       <AuthForm action={registerAction} submit="Create account" rolePicker fields={[
         { name: "displayName", label: "Your name", autoComplete: "name" },
         { name: "email", label: "Email", type: "email", autoComplete: "email" },

@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="page-shell">
       <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="eyebrow">CABOOT workspace</p><h1 className="mt-1 text-3xl sm:text-4xl">Your learning hub</h1></div>
+        <div><p className="eyebrow">CABEX Quiz workspace</p><h1 className="mt-1 text-3xl sm:text-4xl">Your quiz workspace</h1></div>
         <p className="text-sm text-muted">Signed in as <span className="font-semibold text-ink">{user.displayName}</span></p>
       </div>
       <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start">
