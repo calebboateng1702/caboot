@@ -12,6 +12,7 @@ const http = createServer((req, res) => res.writeHead(req.url === "/health" ? 20
 const io = new Server(http, { cors: { origin: process.env.APP_URL }, maxHttpBufferSize: 4096 });
 const timers = new Map<string, NodeJS.Timeout>();
 const blocked = new Map<string, number>(); // IPs with too many failed joins
+const reactionAt = new Map<string, number>();
 
 async function broadcast(sessionId: string) {
   const connected = new Set<string>();
@@ -94,6 +95,18 @@ io.on("connection", (socket) => {
     const player = await game.playerForToken(token);
     socket.data.token = token;
     await enter(player.sessionId, player.id);
+  });
+
+  on(socket, "player:reaction", z.object({ reaction: z.enum(["👏","🔥","😂","😮","💪","❤️"]) }), async ({ reaction }) => {
+    const participantId: string | undefined = socket.data.participantId;
+    const sessionId: string | undefined = socket.data.sessionId;
+    if (!participantId || !sessionId) throw new game.GameError("Join the game before reacting.");
+    const now = Date.now();
+    if (now - (reactionAt.get(participantId) ?? 0) < 1200) return;
+    reactionAt.set(participantId, now);
+    const participant = await db.gameParticipant.findFirst({ where: { id: participantId, sessionId, status: "ACTIVE" }, select: { nickname: true, avatar: true } });
+    if (!participant) throw new game.GameError("You are no longer in this game.");
+    io.to(sessionId).emit("session:reaction", { participantId, nickname: participant.nickname, avatar: participant.avatar, reaction, at: now });
   });
 
   on(socket, "answer:submit", z.object({ questionId: z.string(), selected: z.number().int().min(0).max(5) }),
