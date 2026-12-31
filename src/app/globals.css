@@ -159,3 +159,10 @@ section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 { animatio
     animation: none !important;
   }
 }
+
+@keyframes caboot-avatar-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+.avatar-bounce { display: inline-block; transform-origin: 50% 85%; animation: caboot-avatar-bob 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .avatar-bounce { animation: none; } }
