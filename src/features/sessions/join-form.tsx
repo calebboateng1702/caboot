@@ -29,7 +29,7 @@ export function JoinForm({ name, ticket }: { name: string; ticket?: string }) {
     <form action={join} className="stack">
       <div className="rounded-2xl bg-grape/5 p-4"><p className="text-sm font-bold text-ink">Enter the six-digit PIN from your host.</p><p className="mt-1 text-xs leading-5 text-muted">Check the screen at the front of your classroom or ask your teacher.</p></div>
       <label className="field"><span>Game PIN</span>
-        <input name="pin" inputMode="numeric" pattern="\\d{6}" maxLength={6} minLength={6} required autoComplete="off" placeholder="000 000" aria-describedby="pin-help" className="!h-16 !text-center !font-display !text-3xl !font-extrabold !tracking-[.3em]" />
+        <input name="pin" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} minLength={6} required autoComplete="off" placeholder="000 000" aria-describedby="pin-help" className="!h-16 !text-center !font-display !text-3xl !font-extrabold !tracking-[.3em]" />
         <small id="pin-help">Numbers only · 6 digits</small>
       </label>
       <label className="field"><span>Your nickname</span>
