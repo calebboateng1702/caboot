@@ -17,7 +17,7 @@ const PADS = [
 ];
 
 export function HostScreen({ sessionId, ticket }: { sessionId: string; ticket: string }) {
-  const { state, online, error, send } = useGame<HostState>("host:join", () => ({ sessionId, ticket }));
+  const { state, online, error, send, lastReaction } = useGame<HostState>("host:join", () => ({ sessionId, ticket }));
   const seconds = useSecondsLeft(state?.question?.remainingMs, state);
   const stage = useRef<HTMLElement>(null);
   async function fullscreen() {
@@ -35,6 +35,7 @@ export function HostScreen({ sessionId, ticket }: { sessionId: string; ticket: s
         <div className="flex items-center gap-2 text-xs font-bold sm:gap-4"><span className={online?"text-emerald-300":"text-amber-300"}>{online?"● LIVE":"● RECONNECTING"}</span><span className="rounded-full bg-white/10 px-3 py-2">♟ {state.players.length}</span><GameSound questionId={q?.id} seconds={seconds} selected={null} correct={q?.reveal?.correct} complete={over}/><button onClick={fullscreen} className="rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" aria-label="Toggle full screen">⛶</button></div>
       </header>
       {error && <p role="alert" className="mx-auto mt-3 max-w-5xl rounded-xl bg-red-500/20 px-4 py-2 text-sm">{error}</p>}
+      {lastReaction && <div key={lastReaction.at} className="caboot-live-reaction fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border border-white/20 bg-[#170d25]/95 px-5 py-4 text-white shadow-2xl"><span className="text-4xl">{lastReaction.avatar}</span><span className="font-black">{lastReaction.nickname}</span><span className="text-4xl">{lastReaction.reaction}</span></div>}
       {over ? <div className="mx-auto max-w-5xl px-4 py-12"><div className="text-center"><p className="text-sm font-bold uppercase tracking-[.2em] text-white/60">Game complete</p><h1 className="mt-3 text-4xl font-black sm:text-6xl">That's a wrap!</h1></div><div className="mt-10 rounded-3xl bg-white p-6 text-[#211044] sm:p-10"><Podium rows={state.leaderboard} title="CABOOT champions"/><div className="mt-10"><Leaderboard rows={state.leaderboard} title="Final rankings"/></div><Link href="/dashboard/reports" className="btn mt-8">View game report</Link></div></div> : <>
         <section className="mx-auto max-w-7xl px-4 pb-6 pt-5 sm:px-7">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-0 overflow-hidden rounded-2xl bg-white text-[#211044] shadow-2xl sm:flex-nowrap">
