@@ -18,6 +18,17 @@ const AVATARS = [
   { emoji: "🦄", name: "Nova", colour: "from-fuchsia-400 to-violet-600" },
   { emoji: "🐙", name: "Octo", colour: "from-violet-400 to-indigo-600" },
   { emoji: "🐻", name: "Bobo", colour: "from-amber-600 to-stone-800" },
+  { emoji: "🐺", name: "Wolfie", colour: "from-slate-500 to-indigo-700" },
+  { emoji: "🦋", name: "Flutter", colour: "from-sky-400 to-violet-600" },
+  { emoji: "🐲", name: "Draco", colour: "from-emerald-500 to-teal-800" },
+  { emoji: "🦉", name: "Hoot", colour: "from-amber-500 to-stone-700" },
+  { emoji: "🐬", name: "Splash", colour: "from-cyan-400 to-blue-700" },
+  { emoji: "🦖", name: "Rex", colour: "from-green-500 to-lime-700" },
+  { emoji: "🐝", name: "Buzz", colour: "from-yellow-400 to-amber-700" },
+  { emoji: "🦓", name: "Ziggy", colour: "from-slate-400 to-slate-700" },
+  { emoji: "🦒", name: "Gigi", colour: "from-yellow-500 to-orange-700" },
+  { emoji: "🦈", name: "Chomp", colour: "from-blue-500 to-slate-800" },
+  { emoji: "🐢", name: "Shelly", colour: "from-green-500 to-emerald-800" },
 ] as const;
 
 export function JoinForm({ name, ticket }: { name: string; ticket?: string }) {
