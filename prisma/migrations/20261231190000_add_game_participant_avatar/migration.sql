@@ -1,0 +1,1 @@
+ALTER TABLE "GameParticipant" ADD COLUMN "avatar" TEXT NOT NULL DEFAULT '🦊';

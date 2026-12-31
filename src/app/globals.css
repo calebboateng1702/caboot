@@ -74,3 +74,139 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Live-game motion: lightweight feedback that respects reduced-motion settings. */
+@keyframes caboot-enter {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes caboot-pop {
+  0% { opacity: 0; transform: scale(.82) translateY(8px); }
+  70% { transform: scale(1.035) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes caboot-selected {
+  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(25,33,58,.18); }
+  to { transform: scale(1.025); box-shadow: 0 0 0 7px rgba(25,33,58,.10); }
+}
+@keyframes caboot-tick {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes caboot-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes caboot-celebrate {
+  0% { transform: translateY(10px) scale(.92); opacity: 0; }
+  65% { transform: translateY(-4px) scale(1.04); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Player answer pads enter with a short stagger. */
+button[aria-label^="Answer "] {
+  animation: caboot-pop .42s cubic-bezier(.2,.8,.2,1) both;
+}
+button[aria-label^="Answer "]:nth-of-type(1) { animation-delay: 0ms; }
+button[aria-label^="Answer "]:nth-of-type(2) { animation-delay: 55ms; }
+button[aria-label^="Answer "]:nth-of-type(3) { animation-delay: 110ms; }
+button[aria-label^="Answer "]:nth-of-type(4) { animation-delay: 165ms; }
+button[aria-label^="Answer "]:nth-of-type(5) { animation-delay: 220ms; }
+button[aria-label^="Answer "]:nth-of-type(6) { animation-delay: 275ms; }
+button[aria-label^="Answer "][aria-pressed="true"] {
+  animation: caboot-selected .55s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+/* Timer feedback becomes more noticeable near the deadline. */
+main .min-w-16 {
+  transition: background-color .2s ease, color .2s ease;
+}
+main .min-w-16 p:last-child {
+  animation: caboot-tick .32s ease-out;
+}
+
+/* Question panels and reveal states enter cleanly instead of appearing abruptly. */
+section.surface.overflow-hidden > div:last-child {
+  animation: caboot-enter .35s ease-out both;
+}
+main section.surface:not(.overflow-hidden) > ol > li,
+main section.surface ol > li {
+  animation: caboot-rise .38s ease-out both;
+}
+main section.surface ol > li:nth-child(2) { animation-delay: 60ms; }
+main section.surface ol > li:nth-child(3) { animation-delay: 120ms; }
+main section.surface ol > li:nth-child(4) { animation-delay: 180ms; }
+main section.surface ol > li:nth-child(5) { animation-delay: 240ms; }
+
+/* Podium blocks celebrate the final result with a gentle rise. */
+section[aria-label] .bg-grape\/10 {
+  animation: caboot-celebrate .55s cubic-bezier(.2,.8,.2,1) both;
+}
+section[aria-label] > div:last-child > div:nth-child(1) .bg-grape\/10 { animation-delay: 90ms; }
+section[aria-label] > div:last-child > div:nth-child(2) .bg-grape\/10 { animation-delay: 0ms; }
+section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 { animation-delay: 180ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  button[aria-label^="Answer "],
+  button[aria-label^="Answer "][aria-pressed="true"],
+  main .min-w-16 p:last-child,
+  section.surface.overflow-hidden > div:last-child,
+  main section.surface ol > li,
+  section[aria-label] .bg-grape\/10 {
+    animation: none !important;
+  }
+}
+
+@keyframes caboot-avatar-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+.avatar-bounce { display: inline-block; transform-origin: 50% 85%; animation: caboot-avatar-bob 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .avatar-bounce { animation: none; } }
+
+
+/* Player reactions and host answer-stat feedback. */
+@keyframes caboot-reaction-correct {
+  0% { transform: scale(.55) rotate(-18deg); }
+  55% { transform: scale(1.35) rotate(12deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes caboot-reaction-try {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-5px) rotate(-10deg); }
+  40% { transform: translateX(5px) rotate(10deg); }
+  60% { transform: translateX(-3px) rotate(-6deg); }
+  80% { transform: translateX(3px) rotate(6deg); }
+}
+@keyframes caboot-reaction-countdown {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.28); }
+}
+@keyframes caboot-vote-pop {
+  0% { opacity: .45; transform: translateY(7px) scale(.82); }
+  70% { transform: translateY(-2px) scale(1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.caboot-reaction { display: inline-grid; place-items: center; transform-origin: center; }
+.caboot-reaction-correct { animation: caboot-reaction-correct .55s cubic-bezier(.2,.8,.2,1) both; }
+.caboot-reaction-try { animation: caboot-reaction-try .48s ease-in-out both; }
+.caboot-reaction-countdown { animation: caboot-reaction-countdown .55s ease-in-out infinite; }
+.caboot-vote-count { display: inline-block; animation: caboot-vote-pop .38s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .caboot-reaction-correct, .caboot-reaction-try, .caboot-reaction-countdown, .caboot-vote-count { animation: none !important; }
+}
+
+
+/* CABOOT! live reactions, leaderboard movement and winner celebration. */
+@keyframes caboot-live-reaction { 0% { opacity: 0; transform: translateY(24px) scale(.8) rotate(-5deg); } 18%,82% { opacity: 1; transform: translateY(0) scale(1) rotate(0); } 100% { opacity: 0; transform: translateY(-12px) scale(.96); } }
+@keyframes caboot-rank-change { 0% { transform: scale(.96); opacity: .6; } 55% { transform: scale(1.025); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes caboot-medal-drop { 0% { opacity: 0; transform: translateY(-18px) rotate(-24deg) scale(.5); } 70% { opacity: 1; transform: translateY(3px) rotate(8deg) scale(1.2); } 100% { transform: translateY(0) rotate(0) scale(1); } }
+.caboot-reaction-button { transition: transform .16s ease, background .16s ease; }
+.caboot-live-reaction { animation: caboot-live-reaction 2.6s ease both; }
+.caboot-leaderboard-row { animation: caboot-rank-change .38s ease both; }
+.caboot-medal { display: inline-block; animation: caboot-medal-drop .7s cubic-bezier(.2,.8,.2,1) both; }
+.caboot-podium-glow { border-radius: 1.5rem; background: radial-gradient(ellipse at 50% 100%, rgba(255,200,87,.2), transparent 68%); }
+@media (prefers-reduced-motion: reduce) { .caboot-live-reaction, .caboot-leaderboard-row, .caboot-medal { animation: none !important; } }

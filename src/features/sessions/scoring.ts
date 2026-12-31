@@ -6,11 +6,11 @@ export function score(correct: boolean, points: number, remainingMs: number, lim
 }
 
 // Equal scores share a rank: 1, 1, 3.
-export function standings(players: { id: string; nickname: string }[], answers: { participantId: string; awardedPoints: number }[]) {
+export function standings(players: { id: string; nickname: string; avatar?: string }[], answers: { participantId: string; awardedPoints: number }[]) {
   const totals = new Map<string, number>();
   for (const a of answers) totals.set(a.participantId, (totals.get(a.participantId) ?? 0) + a.awardedPoints);
   const sorted = players
-    .map((p) => ({ id: p.id, nickname: p.nickname, score: totals.get(p.id) ?? 0 }))
+    .map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, score: totals.get(p.id) ?? 0 }))
     .sort((a, b) => b.score - a.score);
   return sorted.map((p) => ({ ...p, rank: sorted.findIndex((x) => x.score === p.score) + 1 }));
 }

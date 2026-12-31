@@ -47,7 +47,7 @@ export async function createSession(hostId: string, quizId: string) {
   throw new Error("Could not allocate a PIN");
 }
 
-export async function join(pin: string, nickname: string, userId: string | null = null) {
+export async function join(pin: string, nickname: string, userId: string | null = null, avatar = "🦊") {
   const session = await db.gameSession.findUnique({ where: { activePin: pin } });
   if (!session || session.expiresAt <= new Date()) return fail("No game found with that PIN.");
   if (session.status !== "LOBBY" && !session.allowLateJoin) return fail("This game has already started.");
@@ -58,7 +58,7 @@ export async function join(pin: string, nickname: string, userId: string | null 
   const token = newToken();
   try {
     const player = await db.gameParticipant.create({
-      data: { sessionId: session.id, userId, nickname: name, nicknameKey: name.toLowerCase(), tokenHash: hashToken(token) },
+      data: { sessionId: session.id, userId, nickname: name, nicknameKey: name.toLowerCase(), avatar, tokenHash: hashToken(token) },
     });
     return { token, participantId: player.id, sessionId: session.id };
   } catch (e) {
@@ -221,16 +221,24 @@ export async function views(sessionId: string, connected: Set<string>) {
     ...base, pin: session.pin, allowLateJoin: session.allowLateJoin, answered: answers.length,
     autoAdvance: session.autoAdvance, showLeaderboard: session.showLeaderboard,
     leaderboard: done ? board : visible ? board.slice(0, 5) : [],
-    players: session.participants.map((p) => ({ id: p.id, nickname: p.nickname, connected: connected.has(p.id) })),
+    players: session.participants.map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, connected: connected.has(p.id) })),
   };
   const players = new Map<string, PlayerState>(session.participants.map((p) => {
     const answer = answers.find((a) => a.participantId === p.id);
     const me = board.find((b) => b.id === p.id)!;
+    const playerQuestion = question && {
+      id: question.id,
+      number: question.number,
+      optionCount: question.options.length,
+      open: question.open,
+      remainingMs: question.remainingMs,
+      reveal: question.reveal && { correct: question.reveal.correct, explanation: question.reveal.explanation },
+    };
     return [p.id, {
-      ...base, question: question && { ...question, reveal: question.reveal && { ...question.reveal, counts: [] } },
-      nickname: p.nickname, selected: answer?.selected ?? null, score: me.score,
+      ...base, question: playerQuestion,
+      nickname: p.nickname, avatar: p.avatar, selected: answer?.selected ?? null, score: me.score,
       gained: question?.reveal ? (answer?.awardedPoints ?? 0) : null,
-      rank: visible ? me.rank : null, top: done ? board.slice(0, 3) : [],
+      rank: visible ? me.rank : null, top: visible ? board.slice(0, 5) : [],
     }];
   }));
   return { host, players };

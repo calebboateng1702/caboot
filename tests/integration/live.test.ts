@@ -26,8 +26,12 @@ describe("live game rules against PostgreSQL", () => {
     await expect(game.join(s.pin, "Late")).rejects.toThrow("already started");
     await expect(game.advance(s.id)).rejects.toThrow("Close the current");
     const view = await game.views(s.id, new Set());
-    expect(view.players.get(ama.participantId)?.question?.prompt).toBe("Q0"); // snapshot survives the edit
-    expect(JSON.stringify([...view.players.values()])).not.toContain("isCorrect");
+    expect(view.host.question?.prompt).toBe("Q0"); // host receives the question text
+    const playerPayload = JSON.stringify(view.players.get(ama.participantId));
+    expect(playerPayload).not.toContain("Q0"); // player device never receives the question text
+    expect(playerPayload).not.toContain("True"); // player device only receives answer-pad positions
+    expect(playerPayload).not.toContain("isCorrect");
+    expect(view.players.get(ama.participantId)?.question?.optionCount).toBe(2);
 
     await game.submitAnswer(ama.token, q.id, 0);
     await expect(game.submitAnswer(ama.token, q.id, 1)).rejects.toThrow("already answered");

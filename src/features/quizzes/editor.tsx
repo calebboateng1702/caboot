@@ -3,6 +3,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveQuizAction } from "./actions";
 import { POINTS, TIME_LIMITS, type QuestionDraft, type QuizDraft } from "./schema";
+import { PdfQuizImport } from "./pdf-import";
 
 const blankOption = () => ({ text: "", isCorrect: false });
 const blankQuestion = (): QuestionDraft => ({
@@ -64,6 +65,19 @@ export function QuizEditor({ id, version, status, initial }: {
           <label className="field"><span>Description <span className="font-normal text-muted">(optional)</span></span><textarea rows={3} value={quiz.description} maxLength={500} onChange={(e) => setQuiz({ ...quiz, description: e.target.value })} placeholder="What will learners practise in this quiz?" /></label>
         </div>
       </div>
+
+      <PdfQuizImport onImport={(result) => {
+        const nextQuestions = [...quiz.questions, ...result.questions];
+        const firstKey = Math.max(-1, ...keys) + 1;
+        setKeys([...keys, ...result.questions.map((_, index) => firstKey + index)]);
+        setQuiz({
+          ...quiz,
+          title: quiz.title.trim() ? quiz.title : result.title,
+          description: quiz.description.trim() ? quiz.description : result.description,
+          questions: nextQuestions,
+        });
+        setErrors([]);
+      }} />
 
       <div className="section-heading"><div><p className="eyebrow">Question builder</p><h2 className="mt-1">Build your questions</h2><p className="mt-2 text-sm text-muted">Add prompts, set a timer and choose the correct answer.</p></div><span className="pill pill-purple">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span></div>
 

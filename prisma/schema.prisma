@@ -187,6 +187,7 @@ model GameParticipant {
   sessionId   String
   userId      String?
   nickname    String
+  avatar      String              @default("🦊")
   nicknameKey String
   tokenHash   String              @unique
   status      ParticipantStatus   @default(ACTIVE)
