@@ -16,9 +16,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main-content" className="sr-only z-50 rounded-lg bg-white p-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
         <header className="sticky top-0 z-40 border-b border-[#e7eaf2]/80 bg-white/85 backdrop-blur-xl">
           <div className="site-shell flex h-[4.5rem] items-center justify-between gap-4">
-            <Link href="/" className="flex shrink-0 items-center" aria-label="CABEX Quiz home">
-              <img src="/brand/cabex-logo-white.svg" alt="CABEX" className="h-12 w-auto max-w-[150px] object-contain brightness-0" />
-            </Link>
+            <Link
+  href="/"
+  className="flex shrink-0 items-center"
+  aria-label="CABEX Quiz home"
+>
+  <img
+    src="/brand/cabex-logo-white.svg"
+    alt="CABEX"
+    className="h-12 w-auto max-w-[180px] object-contain"
+  />
+</Link>
             <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2">
               <Link href="/join" className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:bg-paper hover:text-ink sm:inline-flex">Join a game</Link>
               <Link href="/login" className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-muted hover:bg-paper hover:text-ink sm:inline-flex">Sign in</Link>
