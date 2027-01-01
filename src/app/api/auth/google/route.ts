@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const redirectUri = process.env.GOOGLE_REDIRECT_URI;
   if (!clientId || !redirectUri) {
@@ -20,6 +20,8 @@ export async function GET() {
   store.set("cabex_google_state", state, cookieOptions);
   store.set("cabex_google_nonce", nonce, cookieOptions);
   store.set("cabex_google_verifier", verifier, cookieOptions);
+  const requestedRole = new URL(request.url).searchParams.get("role");
+  store.set("cabex_google_role", requestedRole === "STUDENT" ? "STUDENT" : "TEACHER", cookieOptions);
 
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.search = new URLSearchParams({
