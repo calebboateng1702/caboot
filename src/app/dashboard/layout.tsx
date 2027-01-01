@@ -28,7 +28,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start">
         <aside className="surface-soft p-3 lg:sticky lg:top-24">
-          <div className="flex items-center gap-3 border-b border-[var(--caboot-border)] px-3 pb-4 pt-2">
+          <Link href="/" aria-label="CABEX Quiz home" className="flex items-center border-b border-[var(--caboot-border)] px-3 pb-4 pt-2">
+            <img src="/brand/cabex-logo-white.svg" alt="CABEX Quiz" className="h-auto w-full max-w-[172px] object-contain" />
+          </Link>
+          <div className="flex items-center gap-3 border-b border-[var(--caboot-border)] px-3 pb-4 pt-4">
             {user.avatarUrl ? <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-11 shrink-0 rounded-2xl object-cover" /> : <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-grape text-sm font-extrabold text-white shadow-lg shadow-grape/20" aria-hidden="true">{initials}</span>}
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-ink">{user.displayName}</p>
