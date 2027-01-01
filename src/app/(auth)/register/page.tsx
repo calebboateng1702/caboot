@@ -13,7 +13,7 @@ export default function Register() {
         <GoogleSignInButton label="Sign up as student" role="STUDENT" />
       </div>
       <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted"><span className="h-px flex-1 bg-[var(--caboot-border)]" />or register with email<span className="h-px flex-1 bg-[var(--caboot-border)]" /></div>
-      <AuthForm action={registerAction submit="Create account" rolePicker fields={[
+      <AuthForm action={registerAction} submit="Create account" rolePicker fields={[
         { name: "displayName", label: "Your name", autoComplete: "name" },
         { name: "email", label: "Email", type: "email", autoComplete: "email" },
         { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 10 characters" },
