@@ -68,28 +68,38 @@ export async function GET(request: NextRequest) {
       : null;
     const displayName = payload.name?.trim() || payload.email.split("@")[0];
     const requestedRole = store.get("cabex_google_role")?.value === "STUDENT" ? "STUDENT" : "TEACHER";
-    const user = await db.user.upsert({
-      where: { googleId: payload.sub },
-      update: { avatarUrl: picture, ...(displayName ? { displayName } : {}) },
-      create: {
-        email: payload.email.toLowerCase(),
-        displayName,
-        googleId: payload.sub,
-        avatarUrl: picture,
-        passwordHash: null,
-        role: requestedRole,
-      },
-    }).catch(async (error: unknown) => {
-      // A verified Google email may belong to an existing password account.
-      // Link it only when the unique email lookup finds that exact account.
-      const existing = await db.user.findUnique({ where: { email: payload.email!.toLowerCase() } });
+    let user;
+    try {
+      user = await db.user.upsert({
+        where: { googleId: payload.sub },
+        update: { avatarUrl: picture, displayName },
+        create: {
+          email: payload.email.toLowerCase(),
+          displayName,
+          googleId: payload.sub,
+          avatarUrl: picture,
+          passwordHash: null,
+          role: requestedRole,
+        },
+      });
+    } catch (error) {
+      // Only handle a unique-constraint collision (usually an existing
+      // password account with this verified email). Never mask unrelated DB errors.
+      if ((error as { code?: string }).code !== "P2002") throw error;
+
+      const existing = await db.user.findUnique({
+        where: { email: payload.email.toLowerCase() },
+      });
       if (!existing) throw error;
-      if (existing.googleId && existing.googleId !== payload.sub) throw new Error("Google account is already linked elsewhere");
-      return db.user.update({
+      if (existing.googleId && existing.googleId !== payload.sub) {
+        throw new Error("Google account is already linked elsewhere");
+      }
+
+      user = await db.user.update({
         where: { id: existing.id },
         data: { googleId: payload.sub, avatarUrl: picture, displayName },
       });
-    });
+    }
 
     if (user.status !== "ACTIVE") {
       clearFlowCookies();
