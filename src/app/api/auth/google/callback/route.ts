@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
     store.delete("cabex_google_state");
     store.delete("cabex_google_nonce");
     store.delete("cabex_google_verifier");
+    store.delete("cabex_google_role");
   };
   const params = request.nextUrl.searchParams;
   if (params.has("error")) {
@@ -66,6 +67,7 @@ export async function GET(request: NextRequest) {
       ? payload.picture
       : null;
     const displayName = payload.name?.trim() || payload.email.split("@")[0];
+    const requestedRole = store.get("cabex_google_role")?.value === "STUDENT" ? "STUDENT" : "TEACHER";
     const user = await db.user.upsert({
       where: { googleId: payload.sub },
       update: { avatarUrl: picture, ...(displayName ? { displayName } : {}) },
@@ -75,7 +77,7 @@ export async function GET(request: NextRequest) {
         googleId: payload.sub,
         avatarUrl: picture,
         passwordHash: null,
-        role: "TEACHER",
+        role: requestedRole,
       },
     }).catch(async (error: unknown) => {
       // A verified Google email may belong to an existing password account.
