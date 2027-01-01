@@ -10,34 +10,61 @@ export default async function Dashboard() {
 
   if (user.role !== "TEACHER") {
     const results = await ownResults(user.id);
+    const bestScore = results.length ? Math.max(...results.map((result) => result.totalScore)) : 0;
+    const bestRank = results.length ? Math.min(...results.map((result) => result.rank)) : null;
+
     return (
       <div className="stack">
         <section className="surface relative overflow-hidden p-6 sm:p-8">
           <div className="pointer-events-none absolute -right-10 -top-16 size-52 rounded-full bg-grape/10 blur-3xl" />
           <p className="eyebrow">Your learning space</p>
           <h2 className="relative mt-2">Welcome back, {user.displayName}.</h2>
-          <p className="relative mt-3 max-w-xl text-sm leading-7 text-muted">Every game is a chance to learn something new. Join a live quiz or revisit your past results.</p>
+          <p className="relative mt-3 max-w-xl text-sm leading-7 text-muted">Every game is a chance to learn something new. Join a live quiz, challenge yourself and track your progress here.</p>
           <Link href="/join" className="btn mt-6">Join a live game <span aria-hidden="true">↗</span></Link>
         </section>
-        <div className="section-heading">
-          <div><p className="eyebrow">Your activity</p><h2 className="mt-1">Recent results</h2></div>
-          <span className="pill pill-purple">{results.length} games played</span>
-        </div>
-        {results.length === 0 ? (
-          <div className="surface-soft px-6 py-12 text-center">
-            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-grape/10 text-2xl text-grape" aria-hidden="true">✦</span>
-            <h3 className="mt-4">Your first result is waiting</h3>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">Join a game with a PIN. Once it finishes, your score and position will show up here.</p>
-            <Link href="/join" className="btn mt-5">Enter a game PIN</Link>
+
+        <section aria-label="Your learning statistics" className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+          <article className="stat-card">
+            <p className="text-sm font-semibold text-muted">Games completed</p>
+            <p className="mt-3 font-display text-3xl font-extrabold">{results.length}</p>
+            <p className="mt-1 text-xs text-muted">Your recorded results</p>
+          </article>
+          <article className="stat-card">
+            <p className="text-sm font-semibold text-muted">Best score</p>
+            <p className="mt-3 font-display text-3xl font-extrabold text-grape">{bestScore.toLocaleString()}</p>
+            <p className="mt-1 text-xs text-muted">Points in one game</p>
+          </article>
+          <article className="stat-card col-span-2 xl:col-span-1">
+            <p className="text-sm font-semibold text-muted">Best position</p>
+            <p className="mt-3 font-display text-3xl font-extrabold">{bestRank === null ? "—" : "#" + bestRank}</p>
+            <p className="mt-1 text-xs text-muted">Highest leaderboard finish</p>
+          </article>
+        </section>
+
+        <section className="stack gap-3">
+          <div className="section-heading">
+            <div><p className="eyebrow">Your activity</p><h2 className="mt-1">Recent results</h2></div>
+            <span className="pill pill-purple">{results.length} games played</span>
           </div>
-        ) : (
-          <div className="grid gap-3">{results.map((result) => (
-            <article key={result.id} className="surface-soft flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div><p className="font-bold">{result.session.title}</p><p className="mt-1 text-sm text-muted">Position {result.rank}</p></div>
-              <p className="font-display text-2xl font-extrabold text-grape">{result.totalScore.toLocaleString()} <span className="text-xs font-semibold text-muted">points</span></p>
-            </article>
-          ))}</div>
-        )}
+          {results.length === 0 ? (
+            <div className="surface-soft px-6 py-12 text-center">
+              <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-grape/10 text-2xl text-grape" aria-hidden="true">✦</span>
+              <h3 className="mt-4">Your first result is waiting</h3>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">Join a game with a PIN. Once it finishes, your score and position will show up here.</p>
+              <Link href="/join" className="btn mt-5">Enter a game PIN</Link>
+            </div>
+          ) : (
+            <div className="grid gap-3">{results.map((result) => (
+              <article key={result.id} className="surface-soft flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="break-words font-bold">{result.session.title}</p>
+                  <p className="mt-1 text-sm text-muted">Completed {result.completedAt.toLocaleDateString()} · Position #{result.rank}</p>
+                </div>
+                <p className="font-display text-2xl font-extrabold text-grape">{result.totalScore.toLocaleString()} <span className="text-xs font-semibold text-muted">points</span></p>
+              </article>
+            ))}</div>
+          )}
+        </section>
       </div>
     );
   }
