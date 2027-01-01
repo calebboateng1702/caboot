@@ -5,7 +5,6 @@ import { requireUser } from "@/features/auth/current-user";
 const links = [
   { href: "/dashboard", label: "Overview", icon: "⌂" },
   { href: "/dashboard/quizzes", label: "My quizzes", icon: "▤" },
-  { href: "/dashboard/reports", label: "Reports", icon: "▥" },
   { href: "/dashboard/settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -38,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           <div className="px-3 pb-1 pt-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-muted">Workspace menu</p></div>
           <nav aria-label="Dashboard navigation" className="mt-1 flex gap-1 overflow-x-auto lg:flex-col">
-            {links.map((item) => (
+            {links.filter((item) => user.role === "TEACHER" || item.href !== "/dashboard/reports").map((item) => (
               <Link key={item.href} href={item.href} className="nav-link flex shrink-0 items-center gap-3 whitespace-nowrap">
                 <span className="grid size-8 place-items-center rounded-xl bg-paper text-base" aria-hidden="true">{item.icon}</span>
                 {item.label}
