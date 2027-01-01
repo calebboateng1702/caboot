@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { db } from "@/lib/db";
 import { allow } from "@/lib/rate-limit";
+import { sendPasswordResetEmail } from "@/lib/email";
 import * as auth from "./service";
 import { COOKIE, requireUser } from "./current-user";
 import { emailSchema, loginSchema, profileSchema, registerSchema, resetSchema } from "./validation";
@@ -69,12 +70,20 @@ export async function forgotAction(_: FormState, form: FormData): Promise<FormSt
   if (await limited("forgot", 5)) return { error: TOO_MANY };
   const input = read(emailSchema, form);
   if (!input.ok) return input.state;
+
   const token = await auth.createResetToken(input.data.email);
   if (token) {
-    if (process.env.NODE_ENV !== "production") {
-      console.log(`Password reset link: ${process.env.APP_URL}/reset-password?token=${token}`);
+    const baseUrl = process.env.APP_URL;
+    if (!baseUrl) {
+      console.error("APP_URL is missing; password reset email was not sent.");
     } else {
-      console.warn("Password reset requested, but no email provider is configured.");
+      const resetUrl = new URL(`/reset-password?token=${encodeURIComponent(token)}`, baseUrl).toString();
+      try {
+        await sendPasswordResetEmail(input.data.email, resetUrl);
+      } catch (error) {
+        // Keep the response generic so account existence is not disclosed.
+        console.error("Unable to send password reset email through Brevo.", error);
+      }
     }
   }
   return { message: "If that email has an account, a reset link is on its way." };
