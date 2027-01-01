@@ -104,6 +104,7 @@ model Quiz {
   gameSessions   GameSession[]
 
   @@index([ownerId])
+  @@index([ownerId, updatedAt])
 }
 
 model Question {
@@ -168,6 +169,8 @@ model GameSession {
   participants  GameParticipant[]
 
   @@index([hostId])
+  @@index([hostId, status, endedAt])
+  @@index([status, expiresAt])
 }
 
 model SessionQuestion {
@@ -200,6 +203,7 @@ model GameParticipant {
   result      GameResult?
 
   @@unique([sessionId, nicknameKey])
+  @@index([sessionId, status])
 }
 
 model ParticipantAnswer {
@@ -215,6 +219,7 @@ model ParticipantAnswer {
   question          SessionQuestion @relation(fields: [sessionQuestionId], references: [id], onDelete: Cascade)
 
   @@unique([participantId, sessionQuestionId])
+  @@index([sessionQuestionId])
 }
 
 model GameResult {
