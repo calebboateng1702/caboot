@@ -32,8 +32,10 @@ enum QuestionType {
 model User {
   id              String               @id @default(cuid())
   email           String               @unique
-  passwordHash    String
+  passwordHash    String?
   displayName     String
+  avatarUrl       String?
+  googleId        String?              @unique
   role            Role                 @default(TEACHER)
   status          UserStatus           @default(ACTIVE)
   isPlatformAdmin Boolean              @default(false)
