@@ -72,8 +72,12 @@ export async function POST(request: Request) {
   if (!allow(`pdf-import:${user.id}`, 8, 60 * 60 * 1000)) {
     return NextResponse.json({ error: "You have reached the PDF import limit. Please try again later." }, { status: 429 });
   }
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 11 * 1024 * 1024) {
+  const contentLengthHeader = request.headers.get("content-length");
+  const contentLength = contentLengthHeader === null ? null : Number(contentLengthHeader);
+  if (contentLength !== null && (!Number.isSafeInteger(contentLength) || contentLength < 0)) {
+    return NextResponse.json({ error: "Invalid upload request." }, { status: 400 });
+  }
+  if (contentLength !== null && contentLength > 11 * 1024 * 1024) {
     return NextResponse.json({ error: "The upload is too large. PDF files must be 10 MB or smaller." }, { status: 413 });
   }
 
@@ -82,7 +86,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "PDF question generation is not configured yet. Add GEMINI_API_KEY to the server environment and restart CABEX Quiz." }, { status: 503 });
   }
 
-  const form = await request.formData();
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "The upload could not be read. Please select a valid PDF and try again." }, { status: 400 });
+  }
   const file = form.get("file");
   const settings = requestSchema.safeParse({
     mode: form.get("mode"),
@@ -98,7 +107,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The PDF must be between 100 bytes and 10 MB." }, { status: 400 });
   }
 
-  const bytes = Buffer.from(await file.arrayBuffer());
+  let bytes: Buffer;
+  try {
+    bytes = Buffer.from(await file.arrayBuffer());
+  } catch {
+    return NextResponse.json({ error: "The PDF could not be read. Please try uploading it again." }, { status: 400 });
+  }
   if (bytes.subarray(0, 5).toString("ascii") !== "%PDF-") {
     return NextResponse.json({ error: "This file does not contain a valid PDF signature." }, { status: 400 });
   }
@@ -152,6 +166,11 @@ export async function POST(request: Request) {
   }
   const result = outputSchema.safeParse(parsed);
   if (!result.success) return NextResponse.json({ error: "The extracted questions did not pass validation. Try a clearer PDF." }, { status: 422 });
+  if (settings.data.mode === "generate" && result.data.questions.some(
+    (question) => question.options.filter((option) => option.isCorrect).length !== 1,
+  )) {
+    return NextResponse.json({ error: "The generated questions did not contain exactly one correct answer each. Please try again." }, { status: 422 });
+  }
 
   const questions = result.data.questions.map((question) => ({
     ...question,
