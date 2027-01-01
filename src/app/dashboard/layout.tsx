@@ -22,7 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <p className="mt-2 text-sm text-muted">Create engaging games and see learning in action.</p>
         </div>
         <div className="flex items-center gap-2 self-start rounded-full border border-[var(--caboot-border)] bg-white/80 px-3 py-2 sm:self-auto">
-          <span className="grid size-7 place-items-center rounded-full bg-grape/10 text-xs font-extrabold text-grape" aria-hidden="true">{initials}</span>
+          {user.avatarUrl ? <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-7 rounded-full object-cover" /> : <span className="grid size-7 place-items-center rounded-full bg-grape/10 text-xs font-extrabold text-grape" aria-hidden="true">{initials}</span>}
           <p className="text-xs text-muted">Signed in as <span className="font-semibold text-ink">{user.displayName}</span></p>
         </div>
       </div>
@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start">
         <aside className="surface-soft p-3 lg:sticky lg:top-24">
           <div className="flex items-center gap-3 border-b border-[var(--caboot-border)] px-3 pb-4 pt-2">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-grape text-sm font-extrabold text-white shadow-lg shadow-grape/20" aria-hidden="true">{initials}</span>
+            {user.avatarUrl ? <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-11 shrink-0 rounded-2xl object-cover" /> : <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-grape text-sm font-extrabold text-white shadow-lg shadow-grape/20" aria-hidden="true">{initials}</span>}
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-ink">{user.displayName}</p>
               <p className="text-xs text-muted">{user.role === "TEACHER" ? "Teacher account" : "Student account"}</p>
