@@ -137,7 +137,7 @@
     @apply border-leaf/30 bg-leaf/10 text-[#176f59];
   }
   .notice-info {
-    @apply border-grape/20 bg-grape/5 text-[#4b42a7];
+    @apply border-grape/20 bg-grape/5 text-[#1d4ed8];
   }
   .section-heading {
     @apply flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between;
