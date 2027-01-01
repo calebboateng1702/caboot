@@ -99,7 +99,7 @@
     @apply rounded-2xl border border-[var(--caboot-border)] bg-white/80;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-grape px-5 py-3 text-center text-sm font-bold text-white shadow-lg shadow-grape/20 hover:-translate-y-0.5 hover:bg-[#5544d7] hover:shadow-xl focus-visible:outline-offset-4;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-grape px-5 py-3 text-center text-sm font-bold text-white shadow-lg shadow-grape/20 hover:-translate-y-0.5 hover:bg-[#1d4ed8] hover:shadow-xl focus-visible:outline-offset-4;
   }
   .btn:active {
     @apply translate-y-0;
