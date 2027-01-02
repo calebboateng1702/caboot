@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-grape: #6554e8;
-  --color-sun: #ffc857;
-  --color-leaf: #21b88f;
-  --color-coral: #ff7185;
-  --color-ink: #19213a;
-  --color-paper: #f7f8fc;
+  --color-grape: #2563eb;
+  --color-sun: #d9b56d;
+  --color-leaf: #18a999;
+  --color-coral: #f07878;
+  --color-ink: #101827;
+  --color-paper: #f4f6fa;
   --color-surface: #ffffff;
   --color-muted: #68718a;
   --font-sans: "Lexend Variable", system-ui, sans-serif;
@@ -15,139 +15,307 @@
 
 :root {
   color-scheme: light;
-  --caboot-border: #e7eaf2;
-  --caboot-shadow: 0 18px 50px rgba(25, 33, 58, .08);
+  --caboot-border: #e2e7ef;
+  --caboot-shadow: 0 18px 50px rgba(25, 33, 58, 0.08);
 }
 
 @layer base {
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply min-h-screen bg-paper text-ink font-sans antialiased;
-    background-image: radial-gradient(circle at 8% 0%, rgba(101,84,232,.07), transparent 26rem),
-      radial-gradient(circle at 96% 8%, rgba(33,184,143,.06), transparent 24rem);
+    background-image:
+      radial-gradient(
+        circle at 8% 0%,
+        rgba(37, 99, 235, 0.07),
+        transparent 26rem
+      ),
+      radial-gradient(
+        circle at 96% 8%,
+        rgba(24, 169, 153, 0.06),
+        transparent 24rem
+      );
   }
-  h1, h2, h3 { @apply font-display font-bold tracking-tight text-balance; }
-  h1 { @apply text-4xl sm:text-5xl; }
-  h2 { @apply text-2xl sm:text-3xl; }
-  h3 { @apply text-xl; }
-  a { @apply transition-colors; }
-  button, input, select, textarea { font: inherit; }
-  button { @apply transition duration-150; }
-  button:disabled { @apply cursor-not-allowed opacity-55; }
-  ::selection { background: rgba(101,84,232,.18); }
-  :focus-visible { outline: 3px solid var(--color-grape); outline-offset: 3px; }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-tight text-balance;
+  }
+  h1 {
+    @apply text-4xl sm:text-5xl;
+  }
+  h2 {
+    @apply text-2xl sm:text-3xl;
+  }
+  h3 {
+    @apply text-xl;
+  }
+  a {
+    @apply transition-colors;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button {
+    @apply transition duration-150;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-55;
+  }
+  ::selection {
+    background: rgba(37, 99, 235, 0.18);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-grape);
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
-  .site-shell { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .page-shell { @apply mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10; }
-  .eyebrow { @apply text-xs font-bold uppercase tracking-[.16em] text-grape; }
-  .muted { @apply text-sm leading-6 text-muted; }
-  .surface { @apply rounded-3xl border border-[var(--caboot-border)] bg-white; box-shadow: var(--caboot-shadow); }
-  .surface-soft { @apply rounded-2xl border border-[var(--caboot-border)] bg-white/80; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-grape px-5 py-3 text-center text-sm font-bold text-white shadow-lg shadow-grape/20 hover:-translate-y-0.5 hover:bg-[#5544d7] hover:shadow-xl focus-visible:outline-offset-4; }
-  .btn:active { @apply translate-y-0; }
-  .btn-quiet { @apply border border-[var(--caboot-border)] bg-white text-ink shadow-none hover:border-grape/30 hover:bg-grape/5; }
-  .btn-dark { @apply bg-ink text-white shadow-ink/15 hover:bg-[#273252]; }
-  .btn-danger { @apply border border-coral/30 bg-coral/10 text-[#ad3048] shadow-none hover:bg-coral/15; }
-  .stack { @apply flex min-w-0 flex-col gap-5; }
-  .field { @apply flex min-w-0 flex-col gap-2 text-sm font-semibold text-ink; }
-  .field input, .field select, .field textarea {
+  .site-shell {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .page-shell {
+    @apply mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10;
+  }
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[.16em] text-grape;
+  }
+  .muted {
+    @apply text-sm leading-6 text-muted;
+  }
+  .surface {
+    @apply rounded-3xl border border-[var(--caboot-border)] bg-white;
+    box-shadow: var(--caboot-shadow);
+  }
+  .surface-soft {
+    @apply rounded-2xl border border-[var(--caboot-border)] bg-white/80;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-grape px-5 py-3 text-center text-sm font-bold text-white shadow-lg shadow-grape/20 hover:-translate-y-0.5 hover:bg-[#1d4ed8] hover:shadow-xl focus-visible:outline-offset-4;
+  }
+  .btn:active {
+    @apply translate-y-0;
+  }
+  .btn-quiet {
+    @apply border border-[var(--caboot-border)] bg-white text-ink shadow-none hover:border-grape/30 hover:bg-grape/5;
+  }
+  .btn-dark {
+    @apply bg-ink text-white shadow-ink/15 hover:bg-[#273252];
+  }
+  .btn-danger {
+    @apply border border-coral/30 bg-coral/10 text-[#ad3048] shadow-none hover:bg-coral/15;
+  }
+  .stack {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+  .field {
+    @apply flex min-w-0 flex-col gap-2 text-sm font-semibold text-ink;
+  }
+  .field input,
+  .field select,
+  .field textarea {
     @apply min-h-12 w-full rounded-xl border border-[#dfe3ed] bg-white px-4 py-3 font-normal text-ink outline-none transition placeholder:text-[#9aa2b4] hover:border-[#bec5d5] focus:border-grape focus:ring-4 focus:ring-grape/10;
   }
-  .field small { @apply text-xs font-normal leading-5 text-muted; }
-  .notice { @apply rounded-xl border px-4 py-3 text-sm leading-6; }
-  .notice-error { @apply border-coral/30 bg-coral/10 text-[#963248]; }
-  .notice-success { @apply border-leaf/30 bg-leaf/10 text-[#176f59]; }
-  .notice-info { @apply border-grape/20 bg-grape/5 text-[#4b42a7]; }
-  .section-heading { @apply flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between; }
-  .nav-link { @apply rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-grape/5 hover:text-grape; }
-  .nav-link-active { @apply bg-grape/10 text-grape; }
-  .stat-card { @apply rounded-2xl border border-[var(--caboot-border)] bg-white p-5; }
-  .pill { @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold; }
-  .pill-purple { @apply border-grape/20 bg-grape/10 text-grape; }
-  .pill-green { @apply border-leaf/25 bg-leaf/10 text-[#14775d]; }
-  .pill-yellow { @apply border-sun/40 bg-sun/20 text-[#8a5a00]; }
+  .field small {
+    @apply text-xs font-normal leading-5 text-muted;
+  }
+  .notice {
+    @apply rounded-xl border px-4 py-3 text-sm leading-6;
+  }
+  .notice-error {
+    @apply border-coral/30 bg-coral/10 text-[#963248];
+  }
+  .notice-success {
+    @apply border-leaf/30 bg-leaf/10 text-[#176f59];
+  }
+  .notice-info {
+    @apply border-grape/20 bg-grape/5 text-[#1d4ed8];
+  }
+  .section-heading {
+    @apply flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between;
+  }
+  .nav-link {
+    @apply rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-grape/5 hover:text-grape;
+  }
+  .nav-link-active {
+    @apply bg-grape/10 text-grape;
+  }
+  .stat-card {
+    @apply rounded-2xl border border-[var(--caboot-border)] bg-white p-5;
+  }
+  .pill {
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold;
+  }
+  .pill-purple {
+    @apply border-grape/20 bg-grape/10 text-grape;
+  }
+  .pill-green {
+    @apply border-leaf/25 bg-leaf/10 text-[#14775d];
+  }
+  .pill-yellow {
+    @apply border-sun/40 bg-sun/20 text-[#8a5a00];
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-
 
 /* Live-game motion: lightweight feedback that respects reduced-motion settings. */
 @keyframes caboot-enter {
-  from { opacity: 0; transform: translateY(14px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @keyframes caboot-pop {
-  0% { opacity: 0; transform: scale(.82) translateY(8px); }
-  70% { transform: scale(1.035) translateY(-2px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(8px);
+  }
+  70% {
+    transform: scale(1.035) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 @keyframes caboot-selected {
-  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(25,33,58,.18); }
-  to { transform: scale(1.025); box-shadow: 0 0 0 7px rgba(25,33,58,.10); }
+  from {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(25, 33, 58, 0.18);
+  }
+  to {
+    transform: scale(1.025);
+    box-shadow: 0 0 0 7px rgba(25, 33, 58, 0.1);
+  }
 }
 @keyframes caboot-tick {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.12); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 @keyframes caboot-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes caboot-celebrate {
-  0% { transform: translateY(10px) scale(.92); opacity: 0; }
-  65% { transform: translateY(-4px) scale(1.04); opacity: 1; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
+  0% {
+    transform: translateY(10px) scale(0.92);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(-4px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 /* Player answer pads enter with a short stagger. */
 button[aria-label^="Answer "] {
-  animation: caboot-pop .42s cubic-bezier(.2,.8,.2,1) both;
+  animation: caboot-pop 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-button[aria-label^="Answer "]:nth-of-type(1) { animation-delay: 0ms; }
-button[aria-label^="Answer "]:nth-of-type(2) { animation-delay: 55ms; }
-button[aria-label^="Answer "]:nth-of-type(3) { animation-delay: 110ms; }
-button[aria-label^="Answer "]:nth-of-type(4) { animation-delay: 165ms; }
-button[aria-label^="Answer "]:nth-of-type(5) { animation-delay: 220ms; }
-button[aria-label^="Answer "]:nth-of-type(6) { animation-delay: 275ms; }
+button[aria-label^="Answer "]:nth-of-type(1) {
+  animation-delay: 0ms;
+}
+button[aria-label^="Answer "]:nth-of-type(2) {
+  animation-delay: 55ms;
+}
+button[aria-label^="Answer "]:nth-of-type(3) {
+  animation-delay: 110ms;
+}
+button[aria-label^="Answer "]:nth-of-type(4) {
+  animation-delay: 165ms;
+}
+button[aria-label^="Answer "]:nth-of-type(5) {
+  animation-delay: 220ms;
+}
+button[aria-label^="Answer "]:nth-of-type(6) {
+  animation-delay: 275ms;
+}
 button[aria-label^="Answer "][aria-pressed="true"] {
-  animation: caboot-selected .55s ease-in-out infinite alternate;
+  animation: caboot-selected 0.55s ease-in-out infinite alternate;
   z-index: 1;
 }
 
 /* Timer feedback becomes more noticeable near the deadline. */
 main .min-w-16 {
-  transition: background-color .2s ease, color .2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 main .min-w-16 p:last-child {
-  animation: caboot-tick .32s ease-out;
+  animation: caboot-tick 0.32s ease-out;
 }
 
 /* Question panels and reveal states enter cleanly instead of appearing abruptly. */
 section.surface.overflow-hidden > div:last-child {
-  animation: caboot-enter .35s ease-out both;
+  animation: caboot-enter 0.35s ease-out both;
 }
 main section.surface:not(.overflow-hidden) > ol > li,
 main section.surface ol > li {
-  animation: caboot-rise .38s ease-out both;
+  animation: caboot-rise 0.38s ease-out both;
 }
-main section.surface ol > li:nth-child(2) { animation-delay: 60ms; }
-main section.surface ol > li:nth-child(3) { animation-delay: 120ms; }
-main section.surface ol > li:nth-child(4) { animation-delay: 180ms; }
-main section.surface ol > li:nth-child(5) { animation-delay: 240ms; }
+main section.surface ol > li:nth-child(2) {
+  animation-delay: 60ms;
+}
+main section.surface ol > li:nth-child(3) {
+  animation-delay: 120ms;
+}
+main section.surface ol > li:nth-child(4) {
+  animation-delay: 180ms;
+}
+main section.surface ol > li:nth-child(5) {
+  animation-delay: 240ms;
+}
 
 /* Podium blocks celebrate the final result with a gentle rise. */
 section[aria-label] .bg-grape\/10 {
-  animation: caboot-celebrate .55s cubic-bezier(.2,.8,.2,1) both;
+  animation: caboot-celebrate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-section[aria-label] > div:last-child > div:nth-child(1) .bg-grape\/10 { animation-delay: 90ms; }
-section[aria-label] > div:last-child > div:nth-child(2) .bg-grape\/10 { animation-delay: 0ms; }
-section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 { animation-delay: 180ms; }
+section[aria-label] > div:last-child > div:nth-child(1) .bg-grape\/10 {
+  animation-delay: 90ms;
+}
+section[aria-label] > div:last-child > div:nth-child(2) .bg-grape\/10 {
+  animation-delay: 0ms;
+}
+section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 {
+  animation-delay: 180ms;
+}
 
 @media (prefers-reduced-motion: reduce) {
   button[aria-label^="Answer "],
@@ -161,52 +329,173 @@ section[aria-label] > div:last-child > div:nth-child(3) .bg-grape\/10 { animatio
 }
 
 @keyframes caboot-avatar-bob {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-5px) rotate(4deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(4deg);
+  }
 }
-.avatar-bounce { display: inline-block; transform-origin: 50% 85%; animation: caboot-avatar-bob 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .avatar-bounce { animation: none; } }
-
+.avatar-bounce {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: caboot-avatar-bob 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-bounce {
+    animation: none;
+  }
+}
 
 /* Player reactions and host answer-stat feedback. */
 @keyframes caboot-reaction-correct {
-  0% { transform: scale(.55) rotate(-18deg); }
-  55% { transform: scale(1.35) rotate(12deg); }
-  100% { transform: scale(1) rotate(0); }
+  0% {
+    transform: scale(0.55) rotate(-18deg);
+  }
+  55% {
+    transform: scale(1.35) rotate(12deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
 }
 @keyframes caboot-reaction-try {
-  0%, 100% { transform: translateX(0) rotate(0); }
-  20% { transform: translateX(-5px) rotate(-10deg); }
-  40% { transform: translateX(5px) rotate(10deg); }
-  60% { transform: translateX(-3px) rotate(-6deg); }
-  80% { transform: translateX(3px) rotate(6deg); }
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-5px) rotate(-10deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(10deg);
+  }
+  60% {
+    transform: translateX(-3px) rotate(-6deg);
+  }
+  80% {
+    transform: translateX(3px) rotate(6deg);
+  }
 }
 @keyframes caboot-reaction-countdown {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.28); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.28);
+  }
 }
 @keyframes caboot-vote-pop {
-  0% { opacity: .45; transform: translateY(7px) scale(.82); }
-  70% { transform: translateY(-2px) scale(1.08); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% {
+    opacity: 0.45;
+    transform: translateY(7px) scale(0.82);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.caboot-reaction { display: inline-grid; place-items: center; transform-origin: center; }
-.caboot-reaction-correct { animation: caboot-reaction-correct .55s cubic-bezier(.2,.8,.2,1) both; }
-.caboot-reaction-try { animation: caboot-reaction-try .48s ease-in-out both; }
-.caboot-reaction-countdown { animation: caboot-reaction-countdown .55s ease-in-out infinite; }
-.caboot-vote-count { display: inline-block; animation: caboot-vote-pop .38s cubic-bezier(.2,.8,.2,1) both; }
+.caboot-reaction {
+  display: inline-grid;
+  place-items: center;
+  transform-origin: center;
+}
+.caboot-reaction-correct {
+  animation: caboot-reaction-correct 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.caboot-reaction-try {
+  animation: caboot-reaction-try 0.48s ease-in-out both;
+}
+.caboot-reaction-countdown {
+  animation: caboot-reaction-countdown 0.55s ease-in-out infinite;
+}
+.caboot-vote-count {
+  display: inline-block;
+  animation: caboot-vote-pop 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .caboot-reaction-correct, .caboot-reaction-try, .caboot-reaction-countdown, .caboot-vote-count { animation: none !important; }
+  .caboot-reaction-correct,
+  .caboot-reaction-try,
+  .caboot-reaction-countdown,
+  .caboot-vote-count {
+    animation: none !important;
+  }
 }
-
 
 /* CABOOT! live reactions, leaderboard movement and winner celebration. */
-@keyframes caboot-live-reaction { 0% { opacity: 0; transform: translateY(24px) scale(.8) rotate(-5deg); } 18%,82% { opacity: 1; transform: translateY(0) scale(1) rotate(0); } 100% { opacity: 0; transform: translateY(-12px) scale(.96); } }
-@keyframes caboot-rank-change { 0% { transform: scale(.96); opacity: .6; } 55% { transform: scale(1.025); } 100% { transform: scale(1); opacity: 1; } }
-@keyframes caboot-medal-drop { 0% { opacity: 0; transform: translateY(-18px) rotate(-24deg) scale(.5); } 70% { opacity: 1; transform: translateY(3px) rotate(8deg) scale(1.2); } 100% { transform: translateY(0) rotate(0) scale(1); } }
-.caboot-reaction-button { transition: transform .16s ease, background .16s ease; }
-.caboot-live-reaction { animation: caboot-live-reaction 2.6s ease both; }
-.caboot-leaderboard-row { animation: caboot-rank-change .38s ease both; }
-.caboot-medal { display: inline-block; animation: caboot-medal-drop .7s cubic-bezier(.2,.8,.2,1) both; }
-.caboot-podium-glow { border-radius: 1.5rem; background: radial-gradient(ellipse at 50% 100%, rgba(255,200,87,.2), transparent 68%); }
-@media (prefers-reduced-motion: reduce) { .caboot-live-reaction, .caboot-leaderboard-row, .caboot-medal { animation: none !important; } }
+@keyframes caboot-live-reaction {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.8) rotate(-5deg);
+  }
+  18%,
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+}
+@keyframes caboot-rank-change {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.6;
+  }
+  55% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes caboot-medal-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-24deg) scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(3px) rotate(8deg) scale(1.2);
+  }
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+.caboot-reaction-button {
+  transition:
+    transform 0.16s ease,
+    background 0.16s ease;
+}
+.caboot-live-reaction {
+  animation: caboot-live-reaction 2.6s ease both;
+}
+.caboot-leaderboard-row {
+  animation: caboot-rank-change 0.38s ease both;
+}
+.caboot-medal {
+  display: inline-block;
+  animation: caboot-medal-drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.caboot-podium-glow {
+  border-radius: 1.5rem;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    rgba(255, 200, 87, 0.2),
+    transparent 68%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .caboot-live-reaction,
+  .caboot-leaderboard-row,
+  .caboot-medal {
+    animation: none !important;
+  }
+}

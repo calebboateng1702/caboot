@@ -7,7 +7,7 @@ export function Leaderboard({ rows, title }: { rows: Standing[]; title: string }
       <h2>{title}</h2>
       <ol className="flex flex-col gap-2">
         {rows.map((p) => (
-          <li key={p.id} className={`caboot-leaderboard-row flex gap-3 rounded-lg px-4 py-2 ${p.rank === 1 ? "bg-sun" : "bg-white"}`}>
+          <li key={p.id} className={`cabex-leaderboard-row flex gap-3 rounded-xl border border-[var(--caboot-border)] px-4 py-3 ${p.rank === 1 ? "bg-[#d9b56d] text-[#101827]" : "bg-paper text-ink"}`}>
             <span className="w-8 font-bold tabular-nums">{p.rank}</span><span className="text-xl" aria-hidden="true">{p.avatar ?? "🦊"}</span>
             <span className="flex-1">{p.nickname}</span>
             <span className="font-semibold">{p.score}</span>

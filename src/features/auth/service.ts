@@ -40,7 +40,7 @@ export async function createSession(userId: string) {
 export async function userForToken(token: string) {
   const session = await db.authSession.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { user: { select: { id: true, email: true, displayName: true, role: true, status: true, isPlatformAdmin: true } } },
+    include: { user: { select: { id: true, email: true, displayName: true, avatarUrl: true, role: true, status: true, isPlatformAdmin: true } } },
   });
   if (!session || session.expiresAt <= new Date() || session.user.status !== "ACTIVE") return null;
   return session.user;

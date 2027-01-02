@@ -10,7 +10,7 @@ const blankQuestion = (): QuestionDraft => ({
   type: "MULTIPLE_CHOICE", prompt: "", timeLimit: 20, points: 1000, explanation: "",
   options: [blankOption(), blankOption(), blankOption(), blankOption()],
 });
-const COLOURS = ["border-l-grape", "border-l-sun", "border-l-leaf", "border-l-coral"];
+const COLOURS = ["border-l-[#2563eb]", "border-l-[#d9b56d]", "border-l-[#18a999]", "border-l-[#f07878]"];
 
 export function QuizEditor({ id, version, status, initial }: {
   id: string | null; version: string | null; status: string; initial: QuizDraft;
@@ -59,7 +59,7 @@ export function QuizEditor({ id, version, status, initial }: {
   return (
     <fieldset disabled={pending} className="stack min-w-0 border-0 p-0">
       <div className="surface p-5 sm:p-7">
-        <div className="mb-5 flex items-center justify-between gap-3"><div><p className="eyebrow">Quiz details</p><h2 className="mt-1 text-2xl">Set the scene</h2></div><span className={"pill " + (published ? "pill-green" : "pill-yellow")}>{published ? "Published" : "Draft"}</span></div>
+        <div className="mb-5 flex items-center justify-between gap-3"><div><p className="eyebrow">CABEX quiz studio</p><h2 className="mt-1 text-2xl">Give your quiz its identity</h2></div><span className={"pill " + (published ? "pill-green" : "pill-yellow")}>{published ? "Published" : "Draft"}</span></div>
         <div className="grid gap-4">
           <label className="field"><span>Quiz title</span><input value={quiz.title} maxLength={120} onChange={(e) => setQuiz({ ...quiz, title: e.target.value })} placeholder="e.g. Science: The Solar System" /></label>
           <label className="field"><span>Description <span className="font-normal text-muted">(optional)</span></span><textarea rows={3} value={quiz.description} maxLength={500} onChange={(e) => setQuiz({ ...quiz, description: e.target.value })} placeholder="What will learners practise in this quiz?" /></label>
@@ -79,16 +79,16 @@ export function QuizEditor({ id, version, status, initial }: {
         setErrors([]);
       }} />
 
-      <div className="section-heading"><div><p className="eyebrow">Question builder</p><h2 className="mt-1">Build your questions</h2><p className="mt-2 text-sm text-muted">Add prompts, set a timer and choose the correct answer.</p></div><span className="pill pill-purple">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span></div>
+      <div className="section-heading"><div><p className="eyebrow">Question builder</p><h2 className="mt-1">Build your questions</h2><p className="mt-2 text-sm text-muted">Write engaging questions, set a time limit and mark the correct answer.</p></div><span className="pill pill-purple">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span></div>
 
       {quiz.questions.map((q, i) => (
         <section key={keys[i]} aria-label={"Question " + (i + 1)} className="surface min-w-0 overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--caboot-border)] bg-paper/70 px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-grape text-sm font-extrabold text-white">{String(i + 1).padStart(2, "0")}</span><div><p className="font-bold">Question {i + 1}</p><p className="text-xs text-muted">{q.type === "TRUE_FALSE" ? "True or false" : "Multiple choice"}</p></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--caboot-border)] bg-gradient-to-r from-[#2563eb]/[0.06] via-paper/70 to-[#18a999]/[0.06] px-4 py-4 sm:px-6">
+            <div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1746ad] text-sm font-extrabold text-white shadow-sm">{String(i + 1).padStart(2, "0")}</span><div><p className="font-bold">Question {i + 1}</p><p className="text-xs text-muted">{q.type === "TRUE_FALSE" ? "True or false" : "Multiple choice"}</p></div></div>
             <div className="flex items-center gap-1"><button type="button" aria-label={"Move question " + (i + 1) + " up"} title="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-grape disabled:opacity-30">↑</button><button type="button" aria-label={"Move question " + (i + 1) + " down"} title="Move down" disabled={i === quiz.questions.length - 1} onClick={() => move(i, 1)} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-grape disabled:opacity-30">↓</button><button type="button" onClick={() => { setKeys(keys.filter((_, n) => n !== i)); setQuestions(quiz.questions.filter((_, n) => n !== i)); }} className="rounded-lg px-3 py-2 text-xs font-semibold text-[#ad3048] hover:bg-coral/10">Remove</button></div>
           </div>
           <div className="stack p-4 sm:p-6">
-            <label className="field"><span>Question text</span><textarea rows={2} value={q.prompt} maxLength={300} onChange={(e) => patch(i, { prompt: e.target.value })} placeholder="Write a clear question…" /></label>
+            <label className="field"><span>Question text</span><textarea rows={2} value={q.prompt} maxLength={300} onChange={(e) => patch(i, { prompt: e.target.value })} placeholder="Ask something worth thinking about…" /></label>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="field"><span>Question type</span><select value={q.type} onChange={(e) => { const type = e.target.value as QuestionDraft["type"]; patch(i, { type, options: type === "TRUE_FALSE" ? [{ text: "True", isCorrect: false }, { text: "False", isCorrect: false }] : blankQuestion().options }); }}><option value="MULTIPLE_CHOICE">Multiple choice</option><option value="TRUE_FALSE">True or false</option></select></label>
               <label className="field"><span>Time limit</span><select value={q.timeLimit} onChange={(e) => patch(i, { timeLimit: Number(e.target.value) })}>{TIME_LIMITS.map((t) => <option key={t} value={t}>{t} seconds</option>)}</select></label>
@@ -102,10 +102,10 @@ export function QuizEditor({ id, version, status, initial }: {
         </section>
       ))}
 
-      <button type="button" className="surface-soft flex min-h-16 items-center justify-center gap-2 border-dashed px-5 text-sm font-bold text-grape hover:border-grape/40 hover:bg-grape/5" onClick={() => { setKeys([...keys, Math.max(-1, ...keys) + 1]); setQuestions([...quiz.questions, blankQuestion()]); }}>＋ Add a question</button>
+      <button type="button" className="surface-soft flex min-h-16 items-center justify-center gap-2 border-dashed px-5 text-sm font-bold text-grape hover:border-grape/40 hover:bg-grape/5" onClick={() => { setKeys([...keys, Math.max(-1, ...keys) + 1]); setQuestions([...quiz.questions, blankQuestion()]); }}>＋ Add another question</button>
 
       {errors.length > 0 && <ul role="alert" className="notice notice-error">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
-      <div className="surface sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 p-3 sm:px-5"><p role="status" className="text-xs font-semibold text-muted">{pending ? "Saving your quiz…" : dirty ? "You have unsaved changes" : saved.version ? (published ? "All changes saved · Published" : "All changes saved · Draft") : "Ready to save"}</p><div className="flex flex-wrap gap-2"><button type="button" className="btn btn-quiet min-h-10 px-4 py-2 text-xs" onClick={() => save(false)}>{published ? "Save changes" : "Save draft"}</button>{!published && <button type="button" className="btn min-h-10 px-4 py-2 text-xs" onClick={() => save(true)}>Publish quiz ↗</button>}</div></div>
+      <div className="surface sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 p-3 sm:px-5"><p role="status" className="text-xs font-semibold text-muted">{pending ? "Saving your quiz…" : dirty ? "You have unsaved changes" : saved.version ? (published ? "All changes saved · Published" : "All changes saved · Draft") : "Your quiz is ready"}</p><div className="flex flex-wrap gap-2"><button type="button" className="btn btn-quiet min-h-10 px-4 py-2 text-xs" onClick={() => save(false)}>{published ? "Save changes" : "Save draft"}</button>{!published && <button type="button" className="btn min-h-10 px-4 py-2 text-xs" onClick={() => save(true)}>Publish quiz →</button>}</div></div>
     </fieldset>
   );
 }
