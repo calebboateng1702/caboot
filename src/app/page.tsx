@@ -27,6 +27,13 @@ const structuredData = {
         "Create interactive quizzes, host live games and compete in real time with CABEX Quiz. Make learning more engaging for classrooms, teachers and students.",
       url: "https://cabex-quiz.vercel.app/",
       publisher: { "@id": "https://cabex-quiz.vercel.app/#organization" },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "GHS",
+        url: "https://cabex-quiz.vercel.app/",
+        description: "Free to use",
+      },
     },
   ],
 };
