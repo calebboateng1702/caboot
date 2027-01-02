@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { logoutAction } from "@/features/auth/actions";
 import { requireUser } from "@/features/auth/current-user";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const links = [
   { href: "/dashboard", label: "Overview", icon: "⌂" },
