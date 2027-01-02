@@ -4,7 +4,7 @@ import { HostScreen } from "@/features/sessions/host-screen";
 import { db } from "@/lib/db";
 import { makeTicket } from "@/lib/ticket";
 
-export const metadata = { title: "Host game" };
+export const metadata = { title: "Host game", robots: { index: false, follow: false } };
 export default async function Host({ params }: { params: Promise<{ sessionId: string }> }) {
   const user = await requireTeacher();
   const { sessionId } = await params;
