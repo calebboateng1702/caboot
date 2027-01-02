@@ -142,20 +142,47 @@ export async function POST(request: Request) {
       }),
       signal: AbortSignal.timeout(110_000),
     });
-  } catch (error) {
+  }   catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
+
+    console.error("[PDF Import] Gemini request failed:", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : String(error),
+      timedOut,
+    });
+
     return NextResponse.json(
-      { error: timedOut
-        ? "Gemini took longer than 110 seconds to process this PDF. Try fewer questions or a shorter PDF."
-        : "CABEX Quiz could not connect to Gemini. Check your internet connection and try again." },
+      {
+        error: timedOut
+          ? "Gemini took longer than 110 seconds to process this PDF. Try fewer questions or a shorter PDF."
+          : "CABEX Quiz could not connect to Gemini. Check your internet connection and try again.",
+      },
       { status: timedOut ? 504 : 502 },
     );
   }
 
   const responseData = await upstream.json().catch(() => ({})) as { error?: { message?: string }; candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-  if (!upstream.ok) {
-    const status = upstream.status === 429 ? 429 : upstream.status === 413 ? 413 : 502;
-    return NextResponse.json({ error: status === 429 ? "The AI service is busy. Please wait and try again." : status === 413 ? "This PDF is too large for the AI service." : "The AI service could not process this PDF. Please try again." }, { status });
+   if (!upstream.ok) {
+    console.error("[PDF Import] Gemini API returned an error:", {
+      status: upstream.status,
+      message: responseData.error?.message ?? "No error message returned",
+    });
+
+    const status =
+      upstream.status === 429 ? 429 :
+      upstream.status === 413 ? 413 : 502;
+
+    return NextResponse.json(
+      {
+        error:
+          status === 429
+            ? "The AI service is busy. Please wait and try again."
+            : status === 413
+              ? "This PDF is too large for the AI service."
+              : "The AI service could not process this PDF. Please try again.",
+      },
+      { status },
+    );
   }
 
   const raw = getOutputText(responseData);
