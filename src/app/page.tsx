@@ -1,5 +1,36 @@
 import Link from "next/link";
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cabex-quiz.vercel.app/#organization",
+      name: "CABEX Quiz",
+      url: "https://cabex-quiz.vercel.app/",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://cabex-quiz.vercel.app/#website",
+      name: "CABEX Quiz",
+      url: "https://cabex-quiz.vercel.app/",
+      publisher: { "@id": "https://cabex-quiz.vercel.app/#organization" },
+      inLanguage: "en-GH",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://cabex-quiz.vercel.app/#software",
+      name: "CABEX Quiz",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web browser",
+      description:
+        "Create interactive quizzes, host live games and compete in real time with CABEX Quiz. Make learning more engaging for classrooms, teachers and students.",
+      url: "https://cabex-quiz.vercel.app/",
+      publisher: { "@id": "https://cabex-quiz.vercel.app/#organization" },
+    },
+  ],
+};
+
 const steps = [
   { number: "01", title: "Make it yours", body: "Create a quiz in minutes. Add questions, set the pace and publish when you're ready.", tone: "bg-[#eeeaff] text-grape" },
   { number: "02", title: "Bring everyone in", body: "Put the six-digit game PIN on screen. Players join from a phone, tablet or laptop.", tone: "bg-[#fff4d8] text-[#8a5a00]" },
@@ -9,6 +40,10 @@ const steps = [
 export default function Home() {
   return (
     <div className="site-shell">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <section className="relative isolate overflow-hidden py-14 sm:py-20 lg:py-24">
         <div className="pointer-events-none absolute -right-28 top-10 -z-10 size-[28rem] rounded-full bg-grape/10 blur-3xl" />
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
