@@ -4,7 +4,7 @@ import { suspendAction } from "@/features/admin/actions";
 import { overview } from "@/features/admin/service";
 import { requireAdmin } from "@/features/auth/current-user";
 
-export const metadata = { title: "Administration" };
+export const metadata = { title: "Administration", robots: { index: false, follow: false } };
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await requireAdmin();
